@@ -1,15 +1,18 @@
 # Dependencies
-/node_modules
-/.pnp
+node_modules/
+.pnp
 .pnp.js
 
-# Next.js
-/.next/
-/out/
-next-env.d.ts
+# Next.js / frontend build
+.next/
+out/
+frontend/next-env.d.ts
+
+# Backend build
+backend/dist/
 
 # Production
-/build
+build/
 
 # Misc
 .DS_Store
@@ -30,11 +33,11 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 
-# Locally persisted enquiries (when MongoDB is not configured)
-/data/
+# Locally persisted frontend submissions
+frontend/data/
 
 # Testing
-/coverage
-/playwright-report
-/test-results
-/playwright/.cache
+coverage/
+playwright-report/
+test-results/
+playwright/.cache/

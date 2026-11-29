@@ -3,20 +3,20 @@
 ## Configuration
 
 - Measurement ID: `G-8653TRZ6EN`
-- Loader: `next/script` with `strategy="afterInteractive"` in `src/components/analytics/google-analytics.tsx`.
+- Loader: `next/script` with `strategy="afterInteractive"` in `frontend/src/components/analytics/google-analytics.tsx`.
 - Consent: GA4 loads only after `sma-analytics-consent === "accepted"`.
 - Automatic page views: disabled with `send_page_view: false` in `gtag("config", ...)`.
 - Manual page views: emitted by `GoogleAnalytics` via `usePathname()` and `useSearchParams()`.
-- Initialization guard: `window.__smaGa4Initialized` plus a dedupe map in `src/lib/ga4.ts`.
+- Initialization guard: `window.__smaGa4Initialized` plus a dedupe map in `frontend/src/lib/ga4.ts`.
 - No Google Tag Manager is used.
 - Clarity and Meta Pixel remain optional and env-driven; this document covers GA4 only.
 
 ## Architecture
 
-- `src/lib/ga4.ts` is the only place that calls `gtag`.
+- `frontend/src/lib/ga4.ts` is the only place that calls `gtag`.
 - `trackGa4Event<K>(name, params, options)` is typed against `Ga4EventMap`.
-- `src/components/analytics/analytics-click-tracker.tsx` mounts one delegated document click listener and translates `data-analytics-*` attributes into GA4 events.
-- `src/components/analytics/property-view-tracker.tsx` emits `view_property` once per property page load/navigation.
+- `frontend/src/components/analytics/analytics-click-tracker.tsx` mounts one delegated document click listener and translates `data-analytics-*` attributes into GA4 events.
+- `frontend/src/components/analytics/property-view-tracker.tsx` emits `view_property` once per property page load/navigation.
 - `getGa4PageContext()` supplies sanitized `page_path`, `page_location`, and `page_title`.
 - Query strings are allowlisted. Free-text `q` and unknown parameters are removed before sending to GA4.
 - WhatsApp numbers/messages, phone numbers, email addresses, and form field values are never sent to GA4.
@@ -121,6 +121,7 @@ Parameters:
 Local production checks:
 
 ```bash
+cd frontend
 npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd run test
@@ -141,7 +142,7 @@ Browser check:
 
 ## Adding future tracking
 
-1. Add a new typed event and parameter shape to `Ga4EventMap` in `src/lib/ga4.ts`.
+1. Add a new typed event and parameter shape to `Ga4EventMap` in `frontend/src/lib/ga4.ts`.
 2. Call `trackGa4Event` from a small component utility or add a `data-analytics-*` attribute handled by `AnalyticsClickTracker`.
 3. Never pass raw form values, names, phone numbers, email addresses, message bodies, full WhatsApp URLs, or unfiltered query strings.
 4. Add a `dedupeKey` for user actions that can fire more than once.
