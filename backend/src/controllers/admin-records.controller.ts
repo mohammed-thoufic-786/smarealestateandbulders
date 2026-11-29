@@ -13,12 +13,19 @@ import {
   listLeads,
   updateLead,
 } from "../services/lead.service";
+import {
+  getSiteVisitById,
+  listSiteVisits,
+  updateSiteVisit,
+} from "../services/site-visit.service";
 import { parseWithAppError } from "../validators/parse";
 import {
   enquiryQuerySchema,
   leadQuerySchema,
+  siteVisitQuerySchema,
   updateEnquirySchema,
   updateLeadSchema,
+  updateSiteVisitSchema,
 } from "../validators/admin-record.validator";
 
 export const listAdminLeads: RequestHandler = asyncHandler(async (request, response) => {
@@ -75,4 +82,32 @@ export const updateAdminEnquiry: RequestHandler = asyncHandler(async (request, r
   });
 
   sendSuccess(response, enquiry, request.id);
+});
+
+export const listAdminSiteVisits: RequestHandler = asyncHandler(async (request, response) => {
+  const query = parseWithAppError(siteVisitQuerySchema, request.query);
+  const result = await listSiteVisits(query);
+  sendPaginated(response, result.items, result, request.id);
+});
+
+export const getAdminSiteVisit: RequestHandler = asyncHandler(async (request, response) => {
+  const visit = await getSiteVisitById(request.params.id);
+  sendSuccess(response, visit, request.id);
+});
+
+export const updateAdminSiteVisit: RequestHandler = asyncHandler(async (request, response) => {
+  const input = parseWithAppError(updateSiteVisitSchema, request.body);
+  const admin = requireAdmin(request);
+  const visit = await updateSiteVisit(request.params.id, input, admin.id);
+
+  await recordAdminAudit({
+    actorId: admin.id,
+    action: "UPDATE",
+    targetType: "SITE_VISIT",
+    targetId: String(visit.id),
+    details: { changedFields: Object.keys(input) },
+    request,
+  });
+
+  sendSuccess(response, visit, request.id);
 });

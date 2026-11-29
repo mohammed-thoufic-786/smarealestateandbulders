@@ -33,6 +33,25 @@ const propertyIdSchema = z
   .trim()
   .regex(/^[a-fA-F0-9]{24}$/, "must be a valid property id");
 
+export const dateOnlySchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "must use YYYY-MM-DD")
+  .refine((value) => {
+    const date = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+  }, "must be a valid calendar date");
+
+export const timeOnlySchema = z
+  .string()
+  .trim()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "must use HH:mm");
+
+const futureDateOnlySchema = dateOnlySchema.refine(
+  (value) => value >= new Date().toISOString().slice(0, 10),
+  "must be today or a future date",
+);
+
 const stringList = z
   .union([z.string(), z.array(z.string())])
   .transform((value) => (Array.isArray(value) ? value : value.split(",")))
@@ -83,9 +102,27 @@ export const publicEnquirySchema = z
     enquirySource: z.enum(publicEnquirySources as [string, ...string[]]),
     propertyId: propertyIdSchema.optional(),
     propertySlug: propertySlugSchema.optional(),
-    preferredDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-    preferredTime: z.string().trim().regex(/^\d{2}:\d{2}$/).optional(),
+    preferredDate: dateOnlySchema.optional(),
+    preferredTime: timeOnlySchema.optional(),
     contactPreference: z.enum(["call", "whatsapp", "email"]).optional(),
+  })
+  .strict()
+  .refine((input) => Boolean(input.propertyId || input.propertySlug), {
+    message: "propertyId or propertySlug is required",
+    path: ["propertyId"],
+  });
+
+export const publicSiteVisitSchema = z
+  .object({
+    customerName: z.string().trim().min(2).max(120),
+    phone: phoneSchema,
+    email: emailSchema,
+    message: z.string().trim().max(4000).optional(),
+    propertyId: propertyIdSchema.optional(),
+    propertySlug: propertySlugSchema.optional(),
+    preferredDate: futureDateOnlySchema,
+    preferredTime: timeOnlySchema,
+    contactPreference: z.enum(["call", "whatsapp", "email"]),
   })
   .strict()
   .refine((input) => Boolean(input.propertyId || input.propertySlug), {
@@ -96,3 +133,4 @@ export const publicEnquirySchema = z
 export type PublicPropertyQueryInput = z.infer<typeof publicPropertyQuerySchema>;
 export type PublicLeadInput = z.infer<typeof publicLeadSchema>;
 export type PublicEnquiryInput = z.infer<typeof publicEnquirySchema>;
+export type PublicSiteVisitInput = z.infer<typeof publicSiteVisitSchema>;

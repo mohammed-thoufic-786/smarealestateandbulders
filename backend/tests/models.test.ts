@@ -5,6 +5,7 @@ import {
   EnquiryModel,
   LeadModel,
   PropertyModel,
+  SiteVisitModel,
   UserModel,
 } from "../src/models";
 
@@ -138,6 +139,38 @@ describe("Phase 3 database models", () => {
 
     expect(lead.validateSync()).toBeUndefined();
     expect(lead.notes).toHaveLength(1);
+  });
+
+  it("validates site visits and defines source tracking indexes", () => {
+    const visit = new SiteVisitModel({
+      customerName: "Customer Three",
+      email: "visitor@example.com",
+      phone: "+91 98765 43212",
+      message: "Interested in a site visit.",
+      propertyId: objectId(),
+      propertySlug: "residential-plot-salem",
+      preferredDate: new Date(Date.now() + 86_400_000),
+      preferredTime: "11:00",
+      contactPreference: "whatsapp",
+      status: "REQUESTED",
+      internalNotes: "Call before visit",
+    });
+
+    expect(visit.validateSync()).toBeUndefined();
+    expect(SiteVisitModel.schema.path("internalNotes")?.options.select).toBe(false);
+
+    const indexes = SiteVisitModel.schema.indexes().map(([fields, options]) => ({ fields, options }));
+    expect(indexes.some((index) => index.options.name === "site_visit_source_key")).toBe(true);
+    expect(indexes.some((index) => index.options.name === "site_visit_dedupe_key")).toBe(true);
+
+    const invalid = new SiteVisitModel({
+      customerName: "Customer Three",
+      phone: "+91 98765 43212",
+      preferredDate: new Date(),
+      preferredTime: "25:00",
+      contactPreference: "carrier-pigeon",
+    });
+    expect(invalid.validateSync()).toBeDefined();
   });
 
   it("redacts sensitive activity log details before validation", () => {

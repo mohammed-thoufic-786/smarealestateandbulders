@@ -2,7 +2,12 @@ import { Types } from "mongoose";
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app";
-import { EnquiryModel, LeadModel, PropertyModel } from "../src/models";
+import {
+  EnquiryModel,
+  LeadModel,
+  PropertyModel,
+  SiteVisitModel,
+} from "../src/models";
 
 const app = createApp();
 
@@ -173,6 +178,7 @@ describe("Phase 9 public API", () => {
     const { agent, csrfToken } = await publicAgent();
     const propertyId = new Types.ObjectId();
     vi.spyOn(PropertyModel, "findOne").mockReturnValue(leanQuery({ _id: propertyId }));
+    vi.spyOn(EnquiryModel, "findOne").mockReturnValue(leanQuery(null));
     const createSpy = vi.spyOn(EnquiryModel, "create").mockResolvedValue({
       _id: new Types.ObjectId(),
       enquiryStatus: "NEW",
@@ -209,9 +215,12 @@ describe("Phase 9 public API", () => {
     vi.spyOn(PropertyModel, "findOne").mockReturnValue(
       leanQuery({ _id: propertyId, title: "Kurunji Garden" }),
     );
+    vi.spyOn(EnquiryModel, "findOne").mockReturnValue(leanQuery(null));
     const createSpy = vi.spyOn(EnquiryModel, "create").mockResolvedValue({
       _id: savedId,
       enquiryStatus: "NEW",
+      propertyId,
+      propertyTitle: "Kurunji Garden",
     } as never);
 
     const response = await agent
@@ -296,6 +305,7 @@ describe("Phase 9 public API", () => {
     vi.spyOn(PropertyModel, "findOne").mockReturnValue(
       leanQuery({ _id: propertyId, title: "Kurunji Garden" }),
     );
+    vi.spyOn(EnquiryModel, "findOne").mockReturnValue(leanQuery(null));
     vi.spyOn(EnquiryModel, "create").mockRejectedValue(new Error("database unavailable"));
 
     const response = await agent
@@ -351,5 +361,133 @@ describe("Phase 9 public API", () => {
 
     expect(response.status).toBe(403);
     expect(response.body.error.code).toBe("CSRF_INVALID");
+  });
+
+  it("creates a first-class Mongo-backed site visit", async () => {
+    const { agent, csrfToken } = await publicAgent();
+    const propertyId = new Types.ObjectId();
+    const savedId = new Types.ObjectId();
+    const preferredDate = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+    vi.spyOn(PropertyModel, "findOne").mockReturnValue(
+      leanQuery({ _id: propertyId, title: "Kurunji Garden" }),
+    );
+    vi.spyOn(SiteVisitModel, "findOne").mockReturnValue(leanQuery(null));
+    const createSpy = vi.spyOn(SiteVisitModel, "create").mockResolvedValue({
+      _id: savedId,
+      status: "REQUESTED",
+      propertyId,
+      propertyTitle: "Kurunji Garden",
+    } as never);
+
+    const response = await agent
+      .post("/api/v1/public/site-visits")
+      .set("x-csrf-token", csrfToken)
+      .send({
+        customerName: "Interested Buyer",
+        phone: "+91 90000 99999",
+        email: "buyer@example.com",
+        message: "Please arrange a visit.",
+        propertySlug: "kurunji-garden",
+        preferredDate,
+        preferredTime: "11:00",
+        contactPreference: "whatsapp",
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.data).toMatchObject({
+      id: savedId.toString(),
+      status: "REQUESTED",
+      propertyId: propertyId.toString(),
+    });
+    expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        propertyId: propertyId.toString(),
+        propertyTitle: "Kurunji Garden",
+        preferredTime: "11:00",
+        contactPreference: "whatsapp",
+        status: "REQUESTED",
+      }),
+    );
+  });
+
+  it("rejects an invalid site-visit date", async () => {
+    const { agent, csrfToken } = await publicAgent();
+    const response = await agent
+      .post("/api/v1/public/site-visits")
+      .set("x-csrf-token", csrfToken)
+      .send({
+        customerName: "Interested Buyer",
+        phone: "+91 90000 12345",
+        email: "buyer@example.com",
+        propertySlug: "kurunji-garden",
+        preferredDate: "2026-02-30",
+        preferredTime: "11:00",
+        contactPreference: "whatsapp",
+      });
+
+    expect(response.status).toBe(422);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("returns the saved site visit for a duplicate submission", async () => {
+    const { agent, csrfToken } = await publicAgent();
+    const propertyId = new Types.ObjectId();
+    const savedId = new Types.ObjectId();
+    vi.spyOn(PropertyModel, "findOne").mockReturnValue(
+      leanQuery({ _id: propertyId, title: "Kurunji Garden" }),
+    );
+    vi.spyOn(SiteVisitModel, "findOne").mockReturnValue(
+      leanQuery({
+        _id: savedId,
+        status: "REQUESTED",
+        propertyId,
+        propertyTitle: "Kurunji Garden",
+      }),
+    );
+    const createSpy = vi.spyOn(SiteVisitModel, "create");
+
+    const response = await agent
+      .post("/api/v1/public/site-visits")
+      .set("x-csrf-token", csrfToken)
+      .send({
+        customerName: "Interested Buyer",
+        phone: "+91 90000 67890",
+        email: "buyer@example.com",
+        propertySlug: "kurunji-garden",
+        preferredDate: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
+        preferredTime: "11:00",
+        contactPreference: "whatsapp",
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.data.id).toBe(savedId.toString());
+    expect(createSpy).not.toHaveBeenCalled();
+  });
+
+  it("does not expose database errors when site-visit persistence fails", async () => {
+    const { agent, csrfToken } = await publicAgent();
+    vi.spyOn(PropertyModel, "findOne").mockReturnValue(
+      leanQuery({ _id: new Types.ObjectId(), title: "Kurunji Garden" }),
+    );
+    vi.spyOn(SiteVisitModel, "findOne").mockReturnValue(leanQuery(null));
+    vi.spyOn(SiteVisitModel, "create").mockRejectedValue(new Error("database unavailable"));
+
+    const response = await agent
+      .post("/api/v1/public/site-visits")
+      .set("x-csrf-token", csrfToken)
+      .send({
+        customerName: "Interested Buyer",
+        phone: "+91 90000 13579",
+        email: "buyer@example.com",
+        propertySlug: "kurunji-garden",
+        preferredDate: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
+        preferredTime: "11:00",
+        contactPreference: "whatsapp",
+      });
+
+    expect(response.status).toBe(500);
+    expect(response.body.success).toBe(false);
+    expect(response.body.error.code).toBe("INTERNAL_ERROR");
+    expect(response.body.error.message).toBe("Internal server error.");
   });
 });

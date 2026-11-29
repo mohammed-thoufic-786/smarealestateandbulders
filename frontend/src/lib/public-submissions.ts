@@ -34,6 +34,27 @@ export interface PublicEnquiryResult {
   propertyTitle?: string;
 }
 
+export interface PublicSiteVisitSubmission {
+  name: string;
+  phone: string;
+  email: string;
+  message?: string;
+  propertyId?: string;
+  propertySlug?: string;
+  preferredDate: string;
+  preferredTime: string;
+  contactPreference: "call" | "whatsapp" | "email";
+}
+
+export interface PublicSiteVisitResult {
+  id: string;
+  status: string;
+  propertyId?: string;
+  propertyTitle?: string;
+  preferredDate?: string;
+  preferredTime?: string;
+}
+
 export class PublicSubmissionError extends Error {
   readonly status: number;
   readonly code?: string;
@@ -129,6 +150,22 @@ export function submitPublicEnquiry(
     propertyId: input.propertyId,
     propertySlug: input.propertySlug,
     enquirySource: input.enquirySource ?? "WEBSITE",
+    preferredDate: input.preferredDate,
+    preferredTime: input.preferredTime,
+    contactPreference: input.contactPreference,
+  });
+}
+
+export function submitPublicSiteVisit(
+  input: PublicSiteVisitSubmission,
+): Promise<PublicSiteVisitResult> {
+  return postPublicResult<PublicSiteVisitResult>("site-visits", {
+    customerName: input.name.trim(),
+    phone: input.phone.trim(),
+    email: input.email.trim(),
+    message: input.message?.trim() || undefined,
+    propertyId: input.propertyId,
+    propertySlug: input.propertySlug,
     preferredDate: input.preferredDate,
     preferredTime: input.preferredTime,
     contactPreference: input.contactPreference,

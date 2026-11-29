@@ -11,6 +11,7 @@ import {
   LeadModel,
   LocationModel,
   PropertyModel,
+  SiteVisitModel,
   UserModel,
 } from "../src/models";
 
@@ -26,6 +27,7 @@ describe("MongoDB lifecycle", () => {
       PropertyModel,
       EnquiryModel,
       LeadModel,
+      SiteVisitModel,
       LocationModel,
       ActivityLogModel,
     ];

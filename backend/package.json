@@ -15,6 +15,8 @@
     "seed": "tsx scripts/seed.ts",
     "indexes:audit": "tsx scripts/cleanup-indexes.ts",
     "indexes:cleanup": "tsx scripts/cleanup-indexes.ts --apply",
+    "migrate:dry-run": "tsx scripts/migrate-local-submissions.ts --dry-run",
+    "migrate:execute": "tsx scripts/migrate-local-submissions.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

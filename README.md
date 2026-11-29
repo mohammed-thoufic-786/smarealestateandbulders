@@ -151,9 +151,10 @@ Rotate any credentials that have previously appeared in chat, logs, or commits.
 ## Data and caching
 
 - Official properties are read from MongoDB through the backend `/api/v1/properties` endpoints. No hardcoded fallback catalogue is served to the public site.
-- Enquiries and site visits are persisted locally in `frontend/data/*.json` by the frontend; those files are gitignored. Backend admin/property data uses MongoDB.
+- Enquiries, leads, and site visits are persisted in MongoDB through the Express API; `frontend/data/*.json` is legacy local backup data only and is not used by live submissions.
 - Public GET responses are cacheable via `s-maxage`/stale-while-revalidate headers and Next.js tags.
 - Admin mutations notify the frontend at `/api/internal/revalidate` using the shared `REVALIDATE_SECRET`.
+- Legacy JSON records can be reviewed with `npm run migrate:dry-run` from `backend/` and imported only with explicit confirmation via `npm run migrate:execute -- --confirm`.
 
 ---
 
@@ -206,7 +207,7 @@ npm run build
 npm run start
 ```
 
-Run behind a reverse proxy with TLS. `frontend/data/` must be writable only if relying on local JSON persistence; use MongoDB-backed paths for multi-instance deployments.
+Run behind a reverse proxy with TLS. `frontend/data/` is legacy backup data only; production submissions use the MongoDB-backed Express API and do not require writable frontend storage.
 
 ---
 

@@ -9,11 +9,14 @@ import {
 } from "../controllers/admin-property.controller";
 import {
   getAdminEnquiry,
+  getAdminSiteVisit,
   listAdminEnquiries,
+  listAdminSiteVisits,
   updateAdminEnquiry,
   getAdminLead,
   listAdminLeads,
   updateAdminLead,
+  updateAdminSiteVisit,
 } from "../controllers/admin-records.controller";
 import {
   createAdminUploadSignature,
@@ -44,6 +47,10 @@ adminRouter.patch("/leads/:id", validateObjectId(), writeRoles, updateAdminLead)
 adminRouter.get("/enquiries", listAdminEnquiries);
 adminRouter.get("/enquiries/:id", validateObjectId(), getAdminEnquiry);
 adminRouter.patch("/enquiries/:id", validateObjectId(), writeRoles, updateAdminEnquiry);
+
+adminRouter.get("/site-visits", listAdminSiteVisits);
+adminRouter.get("/site-visits/:id", validateObjectId(), getAdminSiteVisit);
+adminRouter.patch("/site-visits/:id", validateObjectId(), writeRoles, updateAdminSiteVisit);
 
 adminRouter.get("/uploads", listAdminUploads);
 adminRouter.post("/uploads/sign", writeRoles, createAdminUploadSignature);

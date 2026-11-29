@@ -7,6 +7,7 @@ import {
   LeadModel,
   LocationModel,
   PropertyModel,
+  SiteVisitModel,
   UserModel,
 } from "../models";
 import { safeErrorMessage } from "../utils/redact";
@@ -232,6 +233,7 @@ export function assertModelsUseConnection(): void {
     PropertyModel,
     EnquiryModel,
     LeadModel,
+    SiteVisitModel,
     LocationModel,
     ActivityLogModel,
   ];
@@ -254,6 +256,7 @@ export async function ensureDatabaseIndexes(): Promise<void> {
     PropertyModel.createIndexes(),
     EnquiryModel.createIndexes(),
     LeadModel.createIndexes(),
+    SiteVisitModel.createIndexes(),
     LocationModel.createIndexes(),
     ActivityLogModel.createIndexes(),
   ]);

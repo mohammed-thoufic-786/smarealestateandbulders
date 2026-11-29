@@ -11,7 +11,7 @@ import { getGa4PageContext, safeWhatsappUrl, trackGa4Event } from "@/lib/ga4";
 import { isValidMobile } from "@/lib/validation";
 import { siteVisitWhatsappMessage, whatsappLink } from "@/lib/business-config";
 import { notifyEnquiryCreated } from "@/lib/enquiry";
-import { submitPublicEnquiry } from "@/lib/public-submissions";
+import { submitPublicSiteVisit } from "@/lib/public-submissions";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -81,7 +81,7 @@ export function SiteVisitModal({
     const popup = window.open("", "_blank");
 
     try {
-      const saved = await submitPublicEnquiry({
+      const saved = await submitPublicSiteVisit({
         name: form.customerName,
         phone: form.phone,
         email: form.email,
@@ -93,7 +93,6 @@ export function SiteVisitModal({
           .join("\n"),
         propertyId,
         propertySlug,
-        enquirySource: "SITE_VISIT",
         preferredDate: form.preferredDate,
         preferredTime: form.preferredTime,
         contactPreference: "whatsapp",

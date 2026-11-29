@@ -2,48 +2,10 @@ import type {
   Property,
   PropertyQuery,
   Paginated,
-  Lead,
-  SiteVisit,
   Testimonial,
 } from "../types";
 import { TESTIMONIALS } from "./site-content";
-import { readStored, writeStored } from "./lead-store";
 import { fetchAllPublicProperties, fetchPublicProperties, fetchPublicProperty } from "../public-data";
-
-/* -------------------------------------------------------------------------- */
-/*  Runtime store: the official properties plus persisted enquiries           */
-/* -------------------------------------------------------------------------- */
-
-interface Store {
-  leads: Lead[];
-  siteVisits: SiteVisit[];
-}
-declare global {
-  var _estateStore: Store | undefined;
-}
-const store: Store = global._estateStore ?? {
-  leads: readStored<Lead>("enquiries"),
-  siteVisits: readStored<SiteVisit>("site-visits"),
-};
-global._estateStore = store;
-
-const uid = () => `enq-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-
-async function propertyRef(input: {
-  propertyId?: string | null;
-  propertyTitle?: string | null;
-  propertySlug?: string | null;
-}): Promise<{ _id: string; title: string; slug: string } | null> {
-  const reference = input.propertyId?.trim() || input.propertySlug?.trim();
-  if (!reference) return null;
-
-  const properties = (await fetchAllPublicProperties()) ?? [];
-  const exact = properties.find((item) => item._id === reference || item.slug === reference);
-  const fallback = properties.find((item) => item.slug === input.propertySlug);
-  const property = exact ?? fallback;
-  if (!property) return null;
-  return { _id: property._id, title: property.title, slug: property.slug };
-}
 
 export function slugify(input: string): string {
   return input
@@ -158,105 +120,6 @@ export function getTestimonials(): Testimonial[] {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  Writes (leads, site visits)                                                */
-/* -------------------------------------------------------------------------- */
-
-export interface NewLeadInput {
-  name: string;
-  phone: string;
-  email?: string;
-  propertyId?: string | null;
-  propertyTitle?: string;
-  propertySlug?: string;
-  budget?: number;
-  locationPreference?: string;
-  requirements?: string;
-  source: Lead["source"];
-  notes?: string;
-}
-
-export async function createLead(input: NewLeadInput): Promise<Lead> {
-  const now = new Date().toISOString();
-  const property = await propertyRef(input);
-  const lead: Lead = {
-    _id: uid(),
-    name: input.name,
-    phone: input.phone,
-    email: input.email,
-    property,
-    budget: input.budget,
-    locationPreference: input.locationPreference,
-    requirements: input.requirements,
-    source: input.source,
-    assignedAgent: null,
-    status: "new",
-    priority: input.budget && input.budget > 10000000 ? "high" : "medium",
-    notes: input.notes ? [{ author: "System", text: input.notes, createdAt: now }] : [],
-    createdAt: now,
-    updatedAt: now,
-  };
-  store.leads.unshift(lead);
-  writeStored("enquiries", store.leads);
-
-  return lead;
-}
-
-export async function listLeads(filter?: { status?: string; agentId?: string }): Promise<Lead[]> {
-  let items = [...store.leads];
-  if (filter?.status) items = items.filter((l) => l.status === filter.status);
-  if (filter?.agentId) items = items.filter((l) => l.assignedAgent?._id === filter.agentId);
-  return items;
-}
-
-export async function updateLeadStatus(id: string, status: Lead["status"]): Promise<Lead | null> {
-  const lead = store.leads.find((l) => l._id === id);
-  if (!lead) return null;
-  lead.status = status;
-  lead.updatedAt = new Date().toISOString();
-
-  writeStored("enquiries", store.leads);
-  return lead;
-}
-
-export interface NewSiteVisitInput {
-  customerName: string;
-  phone: string;
-  email?: string;
-  propertyId?: string | null;
-  propertyTitle?: string;
-  propertySlug?: string;
-  preferredDate: string;
-  preferredTime: string;
-  contactPreference: "call" | "whatsapp" | "email";
-  notes?: string;
-}
-
-export async function createSiteVisit(input: NewSiteVisitInput): Promise<SiteVisit> {
-  const property = await propertyRef(input);
-  const visit: SiteVisit = {
-    _id: uid(),
-    customerName: input.customerName,
-    phone: input.phone,
-    email: input.email,
-    property,
-    agent: null,
-    preferredDate: input.preferredDate,
-    preferredTime: input.preferredTime,
-    contactPreference: input.contactPreference,
-    notes: input.notes,
-    status: "requested",
-    createdAt: new Date().toISOString(),
-  };
-  store.siteVisits.unshift(visit);
-  writeStored("site-visits", store.siteVisits);
-  return visit;
-}
-
-export async function listSiteVisits(): Promise<SiteVisit[]> {
-  return [...store.siteVisits];
-}
-
-/* -------------------------------------------------------------------------- */
 /*  Smart matching                                                             */
 /* -------------------------------------------------------------------------- */
 
@@ -348,68 +211,6 @@ export async function findMatches(prefs: MatchPreferences, limit = 6): Promise<M
   const properties = (await fetchAllPublicProperties()) ?? [];
   const results = properties.map((p) => matchScore(p, prefs)).sort((a, b) => b.score - a.score);
   return results.slice(0, limit);
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Dashboard aggregates                                                       */
-/* -------------------------------------------------------------------------- */
-
-export async function getLeadsForUser(email?: string, phone?: string): Promise<Lead[]> {
-  if (!email && !phone) return [];
-  const leads = await listLeads();
-  return leads.filter(
-    (l) =>
-      (email && l.email?.toLowerCase() === email.toLowerCase()) ||
-      (phone && l.phone.replace(/\D/g, "") === phone.replace(/\D/g, "")),
-  );
-}
-
-export async function getSiteVisitsForUser(email?: string, phone?: string): Promise<SiteVisit[]> {
-  if (!email && !phone) return [];
-  const visits = await listSiteVisits();
-  return visits.filter(
-    (v) =>
-      (email && v.email?.toLowerCase() === email.toLowerCase()) ||
-      (phone && v.phone.replace(/\D/g, "") === phone.replace(/\D/g, "")),
-  );
-}
-
-export interface DashboardStats {
-  totalLeads: number;
-  newLeads: number;
-  converted: number;
-  conversionRate: number;
-  siteVisits: number;
-  byStatus: Record<string, number>;
-  bySource: Record<string, number>;
-  pipelineValue: number;
-}
-
-export async function getDashboardStats(agentId?: string): Promise<DashboardStats> {
-  const leads = await listLeads(agentId ? { agentId } : undefined);
-  const visits = await listSiteVisits();
-
-  const byStatus: Record<string, number> = {};
-  const bySource: Record<string, number> = {};
-  let pipelineValue = 0;
-
-  for (const l of leads) {
-    byStatus[l.status] = (byStatus[l.status] ?? 0) + 1;
-    bySource[l.source] = (bySource[l.source] ?? 0) + 1;
-    if (!["converted", "lost"].includes(l.status) && l.budget) pipelineValue += l.budget;
-  }
-
-  const converted = byStatus["converted"] ?? 0;
-  return {
-    totalLeads: leads.length,
-    newLeads: byStatus["new"] ?? 0,
-    converted,
-    conversionRate: leads.length ? Math.round((converted / leads.length) * 100) : 0,
-    siteVisits: visits.length,
-    byStatus,
-    bySource,
-    pipelineValue,
-  };
 }
 
 export async function getPortfolioStats() {

@@ -28,6 +28,7 @@ export interface DashboardSummary {
   properties: { total: number; published: number; draft: number; archived: number };
   enquiries: { total: number; new: number };
   leads: { total: number; new: number };
+  siteVisits?: { total: number; requested: number };
   recentActivity: AdminRecord[];
 }
 
@@ -244,6 +245,13 @@ export const adminApi = {
     return { items: envelope.data.items, pagination: envelope.pagination };
   },
 
+  async siteVisits(): Promise<AdminListResult> {
+    const envelope = await requestEnvelope<{ items: AdminRecord[] }>(
+      "/admin/site-visits?limit=5&sortBy=createdAt&sortOrder=desc",
+    );
+    return { items: envelope.data.items, pagination: envelope.pagination };
+  },
+
   async listProperties(query: AdminQuery = {}): Promise<AdminListResult> {
     const envelope = await requestEnvelope<{ items: AdminRecord[] }>(
       `/admin/properties${buildQuery({ limit: 50, sortBy: "createdAt", sortOrder: "desc", ...query })}`,
@@ -306,6 +314,24 @@ export const adminApi = {
 
   async updateEnquiry(id: string, payload: AdminPayload): Promise<AdminRecord> {
     return request<AdminRecord>(`/admin/enquiries/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async listSiteVisits(query: AdminQuery = {}): Promise<AdminListResult> {
+    const envelope = await requestEnvelope<{ items: AdminRecord[] }>(
+      `/admin/site-visits${buildQuery({ limit: 50, sortBy: "createdAt", sortOrder: "desc", ...query })}`,
+    );
+    return { items: envelope.data.items, pagination: envelope.pagination };
+  },
+
+  async getSiteVisit(id: string): Promise<AdminRecord> {
+    return request<AdminRecord>(`/admin/site-visits/${encodeURIComponent(id)}`);
+  },
+
+  async updateSiteVisit(id: string, payload: AdminPayload): Promise<AdminRecord> {
+    return request<AdminRecord>(`/admin/site-visits/${encodeURIComponent(id)}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     });

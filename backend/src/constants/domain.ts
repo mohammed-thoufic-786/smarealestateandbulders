@@ -44,6 +44,14 @@ export const ENQUIRY_SOURCES = [
 
 export const ENQUIRY_STATUSES = ["NEW", "CONTACTED", "QUALIFIED", "CONVERTED", "LOST"] as const;
 
+export const SITE_VISIT_STATUSES = [
+  "REQUESTED",
+  "CONFIRMED",
+  "RESCHEDULED",
+  "COMPLETED",
+  "CANCELLED",
+] as const;
+
 export const LEAD_SOURCES = [
   "WEBSITE",
   "WHATSAPP",
@@ -87,6 +95,7 @@ export const AUDIT_TARGET_TYPES = [
   "PROPERTY",
   "ENQUIRY",
   "LEAD",
+  "SITE_VISIT",
   "UPLOAD",
   "ACTIVITY_LOG",
 ] as const;

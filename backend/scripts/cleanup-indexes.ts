@@ -8,6 +8,7 @@ import {
   LeadModel,
   LocationModel,
   PropertyModel,
+  SiteVisitModel,
   UserModel,
 } from "../src/models";
 
@@ -37,12 +38,26 @@ const keep = [
       "enquiry_status_created",
       "enquiry_assignee_status",
       "enquiry_property_created",
+      "enquiry_source_key",
+      "enquiry_dedupe_key",
     ]),
   },
   {
     model: LeadModel,
     collection: "leads",
     indexes: new Set(["_id_", "lead_status_created", "lead_assignee_status"]),
+  },
+  {
+    model: SiteVisitModel,
+    collection: "site_visits",
+    indexes: new Set([
+      "_id_",
+      "site_visit_status_created",
+      "site_visit_assignee_status",
+      "site_visit_property_created",
+      "site_visit_source_key",
+      "site_visit_dedupe_key",
+    ]),
   },
   {
     model: LocationModel,

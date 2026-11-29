@@ -2,7 +2,14 @@ import { Types } from "mongoose";
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app";
-import { ActivityLogModel, EnquiryModel, LeadModel, PropertyModel, UserModel } from "../src/models";
+import {
+  ActivityLogModel,
+  EnquiryModel,
+  LeadModel,
+  PropertyModel,
+  SiteVisitModel,
+  UserModel,
+} from "../src/models";
 import { hashPassword } from "../src/services/password.service";
 
 const app = createApp();
@@ -84,6 +91,13 @@ describe("Phase 5 protected admin API", () => {
 
   it("rejects unauthenticated admin enquiry access", async () => {
     const response = await request(app).get("/api/v1/admin/enquiries");
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("UNAUTHORIZED");
+  });
+
+  it("rejects unauthenticated admin site-visit access", async () => {
+    const response = await request(app).get("/api/v1/admin/site-visits");
 
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe("UNAUTHORIZED");
@@ -196,6 +210,52 @@ describe("Phase 5 protected admin API", () => {
     );
   });
 
+  it("lists Mongo-backed site visits for admins", async () => {
+    const { agent } = await authenticatedAgent();
+    const id = new Types.ObjectId();
+    vi.spyOn(SiteVisitModel, "find").mockReturnValue(
+      leanQuery([{ _id: id, customerName: "Site Visitor", status: "REQUESTED" }]),
+    );
+    vi.spyOn(SiteVisitModel, "countDocuments").mockReturnValue(execQuery(1));
+
+    const response = await agent.get("/api/v1/admin/site-visits?limit=10");
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.items[0]).toMatchObject({
+      id: id.toString(),
+      customerName: "Site Visitor",
+      status: "REQUESTED",
+    });
+    expect(response.body.pagination).toMatchObject({ total: 1, page: 1, limit: 10 });
+  });
+
+  it("updates a site visit and records history for admins", async () => {
+    const { agent, csrfToken, admin } = await authenticatedAgent();
+    const id = new Types.ObjectId();
+    vi.spyOn(SiteVisitModel, "findById").mockReturnValue(leanQuery({ status: "REQUESTED" }));
+    const updateSpy = vi
+      .spyOn(SiteVisitModel, "findByIdAndUpdate")
+      .mockReturnValue(leanQuery({ _id: id, status: "CONFIRMED" }));
+
+    const response = await agent
+      .patch(`/api/v1/admin/site-visits/${id.toString()}`)
+      .set("x-csrf-token", csrfToken)
+      .send({ status: "CONFIRMED", note: "Confirmed with customer" });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.status).toBe("CONFIRMED");
+    expect(updateSpy).toHaveBeenCalledWith(
+      id.toString(),
+      expect.objectContaining({
+        $set: expect.objectContaining({ status: "CONFIRMED" }),
+        $push: expect.objectContaining({
+          history: expect.objectContaining({ actor: admin._id.toString() }),
+        }),
+      }),
+      expect.anything(),
+    );
+  });
+
   it("returns dashboard summary counts and recent activity", async () => {
     const { agent } = await authenticatedAgent();
     vi.spyOn(PropertyModel, "countDocuments")
@@ -209,6 +269,9 @@ describe("Phase 5 protected admin API", () => {
     vi.spyOn(LeadModel, "countDocuments")
       .mockReturnValueOnce(execQuery(9))
       .mockReturnValueOnce(execQuery(3));
+    vi.spyOn(SiteVisitModel, "countDocuments")
+      .mockReturnValueOnce(execQuery(6))
+      .mockReturnValueOnce(execQuery(4));
     vi.spyOn(ActivityLogModel, "find").mockReturnValue(leanQuery([{ _id: new Types.ObjectId(), action: "LOGIN" }]));
 
     const response = await agent.get("/api/v1/admin/dashboard");
@@ -217,6 +280,7 @@ describe("Phase 5 protected admin API", () => {
     expect(response.body.data.properties).toEqual({ total: 10, published: 4, draft: 5, archived: 1 });
     expect(response.body.data.enquiries).toEqual({ total: 7, new: 2 });
     expect(response.body.data.leads).toEqual({ total: 9, new: 3 });
+    expect(response.body.data.siteVisits).toEqual({ total: 6, requested: 4 });
     expect(response.body.data.recentActivity).toHaveLength(1);
   });
 });

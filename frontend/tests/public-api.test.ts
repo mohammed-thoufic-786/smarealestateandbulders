@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchPublicProperties, fetchPublicProperty } from "@/lib/public-data";
-import { submitPublicEnquiry, submitPublicLead } from "@/lib/public-submissions";
+import {
+  submitPublicLead,
+  submitPublicSiteVisit,
+} from "@/lib/public-submissions";
 import type { Property } from "@/lib/types";
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -100,31 +103,41 @@ describe("public API client", () => {
     });
   });
 
-  it("submits site visit details as a public enquiry", async () => {
+  it("submits site visit details through the dedicated API", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse({ success: true, data: { csrfToken: "public-token" } }))
-      .mockResolvedValueOnce(jsonResponse({ success: true, data: { id: "enquiry-1", status: "NEW" } }, 201));
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            success: true,
+            data: { id: "visit-1", status: "REQUESTED", propertyId: "kurunji-garden" },
+          },
+          201,
+        ),
+      );
     vi.stubGlobal("fetch", fetchMock);
 
-    const saved = await submitPublicEnquiry({
+    const saved = await submitPublicSiteVisit({
       name: "Interested Buyer",
       phone: "+91 90000 22222",
+      email: "buyer@example.com",
       message: "Site visit request for KURUNJI GARDEN.",
       propertySlug: "kurunji-garden",
-      enquirySource: "SITE_VISIT",
       preferredDate: "2026-12-02",
       preferredTime: "11:00",
       contactPreference: "whatsapp",
     });
 
-    expect(saved).toMatchObject({ id: "enquiry-1", status: "NEW" });
-    const [, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+    expect(saved).toMatchObject({ id: "visit-1", status: "REQUESTED" });
+    const [visitUrl, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+    expect(visitUrl).toBe("/api/v1/public/site-visits");
     expect(JSON.parse(String(init.body))).toMatchObject({
-      enquirySource: "SITE_VISIT",
       preferredDate: "2026-12-02",
+      preferredTime: "11:00",
       contactPreference: "whatsapp",
     });
+    expect(JSON.parse(String(init.body))).not.toHaveProperty("enquirySource");
   });
 
   it("fails closed when CSRF initialization fails", async () => {

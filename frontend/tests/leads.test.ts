@@ -1,106 +1,64 @@
-import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import fs from "node:fs";
-import path from "node:path";
-import { createLead, listLeads, updateLeadStatus } from "@/lib/data/repository";
-import type { Property } from "@/lib/types";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  submitPublicLead,
+  submitPublicSiteVisit,
+} from "@/lib/public-submissions";
 
-const file = path.join(process.cwd(), "data", "enquiries.json");
-const original = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
-
-const kurunji = {
-  _id: "507f1f77bcf86cd799439011",
-  slug: "kurunji-garden",
-  title: "KURUNJI GARDEN",
-} as Property;
-
-const kmb = {
-  _id: "507f1f77bcf86cd799439012",
-  slug: "kmb-garden",
-  title: "K.M.B GARDEN",
-} as Property;
-
-function jsonResponse(body: unknown) {
+function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
-    status: 200,
+    status,
     headers: { "content-type": "application/json" },
   });
 }
 
-beforeEach(() => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () =>
-      jsonResponse({
-        success: true,
-        data: { items: [kurunji, kmb] },
-        pagination: { total: 2, page: 1, limit: 100, totalPages: 1 },
-      }),
-    ),
-  );
-});
-
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  if (original === null) {
-    if (fs.existsSync(file)) fs.unlinkSync(file);
-  } else {
-    fs.writeFileSync(file, original, "utf8");
-  }
 });
 
-describe("enquiry persistence", () => {
-  it("saves an enquiry with the canonical property association", async () => {
-    const lead = await createLead({
-      name: "Verification Buyer",
-      phone: "+91 90000 11111",
-      email: "verify@example.com",
-      requirements: "Interested in plot availability",
-      source: "website_enquiry",
-      propertyId: kurunji._id,
-      propertyTitle: kurunji.title,
-      propertySlug: kurunji.slug,
-    });
+describe("MongoDB-backed public submissions", () => {
+  it("persists a contact lead through the Express API", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ success: true, data: { csrfToken: "public-token" } }))
+      .mockResolvedValueOnce(jsonResponse({ success: true, data: { id: "lead-1", status: "NEW" } }, 201));
+    vi.stubGlobal("fetch", fetchMock);
 
-    expect(lead._id).toMatch(/^enq-/);
-    expect(lead.status).toBe("new");
-    expect(lead.property).toEqual({
-      _id: kurunji._id,
-      title: kurunji.title,
-      slug: kurunji.slug,
-    });
+    await expect(
+      submitPublicLead({
+        name: "Verification Buyer",
+        phone: "+91 90000 11111",
+        email: "verify@example.com",
+        message: "Interested in plot availability",
+        source: "CONTACT_FORM",
+      }),
+    ).resolves.toBe(true);
 
-    const stored = JSON.parse(fs.readFileSync(file, "utf8")) as typeof lead[];
-    expect(stored.some((item) => item._id === lead._id)).toBe(true);
-    expect(stored.find((item) => item._id === lead._id)?.property?.title).toBe("KURUNJI GARDEN");
+    const [url] = fetchMock.mock.calls[1] as unknown as [string];
+    expect(url).toBe("/api/v1/public/leads");
   });
 
-  it("never associates an enquiry with a different official property", async () => {
-    const lead = await createLead({
+  it("persists a site visit through the Express API", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ success: true, data: { csrfToken: "public-token" } }))
+      .mockResolvedValueOnce(
+        jsonResponse({ success: true, data: { id: "visit-1", status: "REQUESTED" } }, 201),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const saved = await submitPublicSiteVisit({
       name: "Verification Buyer",
       phone: "+91 90000 22222",
-      source: "website_enquiry",
-      propertyId: kmb._id,
-      propertyTitle: "KURUNJI GARDEN",
+      email: "verify@example.com",
       propertySlug: "kurunji-garden",
+      preferredDate: "2026-12-02",
+      preferredTime: "11:00",
+      contactPreference: "whatsapp",
     });
 
-    expect(lead.property?.title).toBe("K.M.B GARDEN");
-    expect(lead.property?._id).toBe(kmb._id);
-  });
-
-  it("updates and persists enquiry status", async () => {
-    const lead = await createLead({
-      name: "Verification Buyer",
-      phone: "+91 90000 33333",
-      source: "website_enquiry",
-      propertyId: kmb._id,
-    });
-    const updated = await updateLeadStatus(lead._id, "contacted");
-    expect(updated?.status).toBe("contacted");
-
-    const stored = JSON.parse(fs.readFileSync(file, "utf8")) as typeof lead[];
-    expect(stored.find((item) => item._id === lead._id)?.status).toBe("contacted");
-    expect((await listLeads()).some((item) => item._id === lead._id)).toBe(true);
+    expect(saved).toMatchObject({ id: "visit-1", status: "REQUESTED" });
+    const [url] = fetchMock.mock.calls[1] as unknown as [string];
+    expect(url).toBe("/api/v1/public/site-visits");
   });
 });
