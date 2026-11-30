@@ -24,6 +24,7 @@ export async function FeaturedProperties() {
               key={property._id}
               property={property}
               showLocation={false}
+              showDtcpNumber={property.slug !== "kurunji-garden"}
               compactTypography
               priceLabel="Call for price"
             />

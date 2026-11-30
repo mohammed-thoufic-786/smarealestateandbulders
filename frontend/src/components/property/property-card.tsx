@@ -16,6 +16,7 @@ export function PropertyCard({
   priority = false,
   variant = "grid",
   showLocation = true,
+  showDtcpNumber = true,
   compactTypography = false,
   className,
   priceClassName,
@@ -25,6 +26,7 @@ export function PropertyCard({
   priority?: boolean;
   variant?: "grid" | "list";
   showLocation?: boolean;
+  showDtcpNumber?: boolean;
   compactTypography?: boolean;
   className?: string;
   priceClassName?: string;
@@ -37,6 +39,8 @@ export function PropertyCard({
     : property.images.find((i) => i.isCover) ?? property.images[0];
   const isList = variant === "list";
   const priceText = property.price > 0 ? formatINR(property.price, { compact: true }) : priceLabel;
+  const hasDtcpNumber = showDtcpNumber && property.verified && Boolean(property.dtcpNumber);
+  const hasApprovalLine = hasDtcpNumber || Boolean(property.tnreraRegistration);
 
   return (
     <article
@@ -106,10 +110,10 @@ export function PropertyCard({
           </p>
         )}
 
-        {(property.verified || property.tnreraRegistration) && (
+        {hasApprovalLine && (
           <p className="mt-1.5 text-sm text-muted">
-            {property.verified && property.dtcpNumber ? `DTCP No. ${property.dtcpNumber}` : ""}
-            {property.verified && property.dtcpNumber && property.tnreraRegistration ? " · " : ""}
+            {hasDtcpNumber ? `DTCP No. ${property.dtcpNumber}` : ""}
+            {hasDtcpNumber && property.tnreraRegistration ? " · " : ""}
             {property.tnreraRegistration ? `TNRERA: ${property.tnreraRegistration}` : ""}
           </p>
         )}
