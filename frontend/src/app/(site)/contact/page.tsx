@@ -11,6 +11,8 @@ export function generateMetadata(): Metadata {
     title: "Contact Us | Villupuram",
     description: `Contact SMA Real Estate & Builders in Villupuram, Tamil Nadu. Call ${SITE.displayPhone}, email ${SITE.email} or send an enquiry.`,
     path: "/contact",
+    canonical: `${SITE.url}/contact`,
+    robots: { index: true, follow: true },
   });
 }
 

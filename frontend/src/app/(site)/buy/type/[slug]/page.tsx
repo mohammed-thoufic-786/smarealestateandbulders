@@ -9,7 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { getPropertyTypePage, PROPERTY_TYPE_PAGES } from "@/lib/data/property-types";
 import { listProperties } from "@/lib/data/repository";
 import { pageMetadata } from "@/lib/seo";
-import { whatsappLink } from "@/lib/site";
+import { SITE, whatsappLink } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -44,12 +44,13 @@ export async function generateMetadata({
   return pageMetadata({
     title: hasListings
       ? `${type.label} for Sale in Tamil Nadu`
-      : `${type.label} Enquiries, Tamil Nadu`,
+      : `${type.label} Enquiries in Tamil Nadu`,
     description: hasListings
       ? `${type.intro} View official SMA listings, layout plans and enquiry options.`
-      : `${type.intro} Ask our team about current availability and documents.`,
+      : `${type.intro} Ask our team about current availability, documents and enquiry options in Tamil Nadu.`,
     path: `/buy/type/${type.slug}`,
-    robots: hasListings ? undefined : { index: false, follow: true },
+    canonical: `${SITE.url}/buy/type/${type.slug}`,
+    robots: { index: true, follow: true },
   });
 }
 

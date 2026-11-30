@@ -12,7 +12,7 @@ import { getPropertiesByIds } from "@/lib/data/repository";
 import { SERVICE_LOCATIONS, getServiceLocation } from "@/lib/data/locations";
 import { faqJsonLd } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
-import { whatsappLink } from "@/lib/site";
+import { SITE, whatsappLink } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -43,12 +43,13 @@ export async function generateMetadata({
   return pageMetadata({
     title: hasListings
       ? `Plots for Sale in ${location.name}, Tamil Nadu`
-      : `${location.name} Enquiries, Tamil Nadu`,
+      : `Property Enquiries in ${location.name}, Tamil Nadu`,
     description: hasListings
       ? `${location.intro} Browse official SMA properties, layout plans and enquiry options.`
-      : `${location.intro} Ask our team about current availability and documents.`,
+      : `${location.intro} Ask our team about current availability, documents and site visits in ${location.name}.`,
     path: `/locations/${location.slug}`,
-    robots: hasListings ? undefined : { index: false, follow: true },
+    canonical: `${SITE.url}/locations/${location.slug}`,
+    robots: { index: true, follow: true },
   });
 }
 

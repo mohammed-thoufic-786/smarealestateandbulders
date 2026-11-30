@@ -53,7 +53,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const location of SERVICE_LOCATIONS) {
     const properties = await getPropertiesByIds(location.propertySlugs);
-    if (!properties.length) continue;
     addEntry(`/locations/${location.slug}`, latestUpdatedAt(properties));
   }
 
@@ -63,7 +62,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       listingType: "buy",
       limit: 48,
     });
-    if (!items.length) continue;
     addEntry(`/buy/type/${type.slug}`, latestUpdatedAt(items));
   }
 

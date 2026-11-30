@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { generateMetadata as contactMetadata } from "@/app/(site)/contact/page";
+import { generateMetadata as locationMetadata } from "@/app/(site)/locations/[slug]/page";
+import { generateMetadata as propertyTypeMetadata } from "@/app/(site)/buy/type/[slug]/page";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { SERVICE_LOCATIONS } from "@/lib/data/locations";
+import { PROPERTY_TYPE_PAGES } from "@/lib/data/property-types";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -23,8 +28,14 @@ describe("sitemap metadata", () => {
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls).toContain(`${BASE_URL}/`);
     expect(urls).toContain(`${BASE_URL}/property/kurunji-garden`);
-    expect(urls).not.toContain(`${BASE_URL}/buy/type/villa`);
-    expect(urls).not.toContain(`${BASE_URL}/buy/type/apartment`);
+    for (const location of SERVICE_LOCATIONS) {
+      expect(urls).toContain(`${BASE_URL}/locations/${location.slug}`);
+    }
+    for (const type of PROPERTY_TYPE_PAGES) {
+      expect(urls).toContain(`${BASE_URL}/buy/type/${type.slug}`);
+    }
+    expect(urls).not.toContain(`${BASE_URL}/admin`);
+    expect(urls.every((url) => !url.startsWith("https://smarealestates.com/"))).toBe(true);
     expect(urls.every((url) => url.startsWith(`${BASE_URL}/`) || url === BASE_URL)).toBe(true);
     expect(
       entries.every(
@@ -69,6 +80,14 @@ describe("page metadata", () => {
     expect(metadata.twitter).toMatchObject({ title: "Contact Us | SMA Real Estate" });
   });
 
+  it("marks the contact page as indexable with an exact www canonical", () => {
+    const metadata = contactMetadata();
+
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+    expect(metadata.alternates).toEqual({ canonical: `${BASE_URL}/contact` });
+    expect(String(metadata.description)).toContain("Villupuram");
+  });
+
   it("removes canonical and social tags when explicitly disabled", () => {
     const metadata = pageMetadata({
       title: "Page not found",
@@ -82,6 +101,33 @@ describe("page metadata", () => {
     expect(metadata.openGraph).toBeNull();
     expect(metadata.twitter).toBeNull();
     expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+});
+
+describe("public SEO landing page metadata", () => {
+  it("marks configured location pages indexable with canonical metadata", async () => {
+    const metadata = await locationMetadata({ params: Promise.resolve({ slug: "ulundurpet" }) });
+
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+    expect(metadata.alternates).toEqual({ canonical: `${BASE_URL}/locations/ulundurpet` });
+    expect(String(metadata.title)).toContain("Ulundurpet");
+    expect(String(metadata.description)).toContain("Ulundurpet");
+  });
+
+  it("marks configured property type pages indexable with canonical metadata", async () => {
+    const metadata = await propertyTypeMetadata({ params: Promise.resolve({ slug: "villa" }) });
+
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+    expect(metadata.alternates).toEqual({ canonical: `${BASE_URL}/buy/type/villa` });
+    expect(String(metadata.title)).toContain("Villa");
+    expect(String(metadata.description)).toMatch(/villa/i);
+  });
+
+  it("uses unique source content for each configured landing page", () => {
+    expect(new Set(SERVICE_LOCATIONS.map((location) => location.slug)).size).toBe(SERVICE_LOCATIONS.length);
+    expect(new Set(SERVICE_LOCATIONS.map((location) => location.intro)).size).toBe(SERVICE_LOCATIONS.length);
+    expect(new Set(PROPERTY_TYPE_PAGES.map((type) => type.slug)).size).toBe(PROPERTY_TYPE_PAGES.length);
+    expect(new Set(PROPERTY_TYPE_PAGES.map((type) => type.intro)).size).toBe(PROPERTY_TYPE_PAGES.length);
   });
 });
 
