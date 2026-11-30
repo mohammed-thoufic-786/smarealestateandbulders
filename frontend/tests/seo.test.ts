@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateMetadata as contactMetadata } from "@/app/(site)/contact/page";
 import { generateMetadata as locationMetadata } from "@/app/(site)/locations/[slug]/page";
 import { generateMetadata as propertyTypeMetadata } from "@/app/(site)/buy/type/[slug]/page";
@@ -8,8 +8,78 @@ import { SERVICE_LOCATIONS } from "@/lib/data/locations";
 import { PROPERTY_TYPE_PAGES } from "@/lib/data/property-types";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
+import type { Property } from "@/lib/types";
 
 const BASE_URL = "https://www.smarealestates.com";
+const OTHER_OFFICIAL_PROPERTY_SLUGS = ["prestige-garden", "sma-garden", "kmb-garden"] as const;
+const OFFICIAL_PROPERTY_SLUGS = [...OTHER_OFFICIAL_PROPERTY_SLUGS, "kurunji-garden"] as const;
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+function sitemapProperty(slug: string): Property {
+  return {
+    _id: slug,
+    slug,
+    title: slug,
+    description: `Official SMA property fixture for ${slug}.`,
+    category: "residential_plot",
+    listingType: "buy",
+    price: 0,
+    priceUnit: "total",
+    location: {
+      address: "Villupuram, Tamil Nadu",
+      shortLocation: "Villupuram, Tamil Nadu",
+      area: "Villupuram",
+      city: "Villupuram",
+      district: "Villupuram",
+      state: "Tamil Nadu",
+      pincode: "",
+    },
+    specifications: {},
+    amenities: [],
+    nearby: [],
+    images: [],
+    documents: [],
+    owner: { _id: "sma", name: "SMA Real Estate & Builders" },
+    approvalStatus: "approved",
+    availabilityStatus: "available",
+    verified: true,
+    featured: true,
+    views: 0,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  };
+}
+
+const SITEMAP_PROPERTIES = OFFICIAL_PROPERTY_SLUGS.map(sitemapProperty);
+
+function sitemapFetch(url: string): Response {
+  const parsed = new URL(url);
+  if (parsed.pathname !== "/api/v1/public/properties") {
+    return jsonResponse({ success: false }, 404);
+  }
+
+  const category = parsed.searchParams.get("category");
+  const items = category && category !== "residential_plot" ? [] : SITEMAP_PROPERTIES;
+  const page = Number(parsed.searchParams.get("page") ?? 1);
+  const limit = Number(parsed.searchParams.get("limit") ?? String(items.length || 9));
+
+  return jsonResponse({
+    success: true,
+    data: { items },
+    pagination: {
+      total: items.length,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(items.length / limit)),
+    },
+  });
+}
 
 describe("robots.txt metadata", () => {
   it("uses only supported directives", () => {
@@ -21,6 +91,15 @@ describe("robots.txt metadata", () => {
 });
 
 describe("sitemap metadata", () => {
+  beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => sitemapFetch(url)));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
   it("includes only canonical, published and indexable routes", async () => {
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
@@ -28,6 +107,9 @@ describe("sitemap metadata", () => {
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls).toContain(`${BASE_URL}/`);
     expect(urls).toContain(`${BASE_URL}/property/kurunji-garden`);
+    for (const slug of OTHER_OFFICIAL_PROPERTY_SLUGS) {
+      expect(urls).toContain(`${BASE_URL}/property/${slug}`);
+    }
     for (const location of SERVICE_LOCATIONS) {
       expect(urls).toContain(`${BASE_URL}/locations/${location.slug}`);
     }
