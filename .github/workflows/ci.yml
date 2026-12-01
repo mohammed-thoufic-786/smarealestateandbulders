@@ -96,6 +96,7 @@ jobs:
       AUTH_SECRET: ci-only-insecure-secret-change-me-please-32
       NEXT_TELEMETRY_DISABLED: "1"
       CI: "1"
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:4100
 
     steps:
       - name: Checkout
@@ -113,6 +114,18 @@ jobs:
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
+
+      - name: Start mock property API
+        run: |
+          nohup node e2e/mock-api.mjs > /tmp/sma-e2e-mock-api.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4100/api/v1/public/properties > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/sma-e2e-mock-api.log
+          exit 1
 
       - name: Build
         run: npm run build
