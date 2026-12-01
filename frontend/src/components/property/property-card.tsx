@@ -4,6 +4,7 @@ import type { Property } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { SmartImage } from "@/components/ui/smart-image";
 import { EnquiryModal } from "@/components/property/enquiry-modal";
+import { propertyDtcpLine } from "@/lib/property-approval";
 import { cn, formatINR } from "@/lib/utils";
 
 const CARD_IMAGE_OVERRIDES: Record<string, string> = {
@@ -42,8 +43,8 @@ export function PropertyCard({
     : property.images.find((i) => i.isCover) ?? property.images[0];
   const isList = variant === "list";
   const priceText = property.price > 0 ? formatINR(property.price, { compact: true }) : priceLabel;
-  const hasDtcpNumber = showDtcpNumber && property.verified && Boolean(property.dtcpNumber);
-  const hasApprovalLine = hasDtcpNumber || Boolean(property.tnreraRegistration);
+  const dtcpLine = showDtcpNumber ? propertyDtcpLine(property) : undefined;
+  const hasApprovalLine = Boolean(dtcpLine) || Boolean(property.tnreraRegistration);
 
   return (
     <article
@@ -115,8 +116,8 @@ export function PropertyCard({
 
         {hasApprovalLine && (
           <p className="mt-1.5 text-sm text-muted">
-            {hasDtcpNumber ? `DTCP No. ${property.dtcpNumber}` : ""}
-            {hasDtcpNumber && property.tnreraRegistration ? " · " : ""}
+            {dtcpLine ?? ""}
+            {dtcpLine && property.tnreraRegistration ? " · " : ""}
             {property.tnreraRegistration ? `TNRERA: ${property.tnreraRegistration}` : ""}
           </p>
         )}

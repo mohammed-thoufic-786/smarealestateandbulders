@@ -8,6 +8,7 @@ import {
   PropertyModel,
   SiteVisitModel,
 } from "../src/models";
+import { OFFICIAL_PROPERTIES } from "../scripts/official-properties";
 
 const app = createApp();
 
@@ -53,6 +54,7 @@ const propertyRecord = {
   documents: [{ label: "Original brochure", url: "/brochure.pdf", verified: false }],
   approvalNotes: "DTCP approved as printed in the brochure.",
   dtcpNumber: "223/2024",
+  verified: false,
   featured: true,
   propertyStatus: "AVAILABLE",
   publicationStatus: "PUBLISHED",
@@ -93,7 +95,8 @@ describe("Phase 9 public API", () => {
       documents: [{ label: "Original brochure", url: "/brochure.pdf", verified: false }],
       approvalNotes: "DTCP approved as printed in the brochure.",
       dtcpNumber: "223/2024",
-      approvalStatus: "approved",
+      approvalStatus: "pending",
+      verified: false,
     });
     expect(response.body.data.items[0]).toMatchObject({
       createdAt: "2026-11-01T00:00:00.000Z",
@@ -102,6 +105,89 @@ describe("Phase 9 public API", () => {
     });
     expect(response.body.pagination).toMatchObject({ total: 1, page: 1, limit: 9, totalPages: 1 });
     expect(response.headers["cache-control"]).toContain("s-maxage=300");
+  });
+
+  it("keeps all four official projects public while leaving their documents unverified", async () => {
+    const officialRecords = OFFICIAL_PROPERTIES.map((property) => ({
+      ...propertyRecord,
+      _id: new Types.ObjectId(),
+      title: property.title,
+      slug: property.slug,
+      description: property.description,
+      documents: property.documents,
+      approvalNotes: property.approvalNotes,
+      dtcpNumber: property.dtcpNumber,
+      publicationStatus: "PUBLISHED",
+      propertyStatus: "AVAILABLE",
+    }));
+    vi.spyOn(PropertyModel, "find").mockReturnValue(leanQuery(officialRecords));
+    vi.spyOn(PropertyModel, "countDocuments").mockReturnValue(execQuery(officialRecords.length));
+
+    const response = await request(app).get("/api/v1/public/properties?limit=9");
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.items.map((item: { slug: string }) => item.slug)).toEqual(
+      OFFICIAL_PROPERTIES.map((property) => property.slug),
+    );
+    for (const item of response.body.data.items) {
+      expect(item.approvalStatus).toBe("pending");
+      expect(item.verified).toBe(false);
+      expect(item.documents.every((document: { verified: boolean }) => !document.verified)).toBe(
+        true,
+      );
+    }
+  });
+
+  it("filters by the property verification flag instead of publication status", async () => {
+    const findSpy = vi.spyOn(PropertyModel, "find").mockReturnValue(leanQuery([propertyRecord]));
+    vi.spyOn(PropertyModel, "countDocuments").mockReturnValue(execQuery(1));
+
+    const response = await request(app).get("/api/v1/public/properties?verified=true");
+
+    expect(response.status).toBe(200);
+    expect(findSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        publicationStatus: "PUBLISHED",
+        propertyStatus: { $in: ["AVAILABLE", "UNDER_OFFER"] },
+        verified: true,
+      }),
+    );
+  });
+
+  it("reports a verified approval document without inventing property verification", async () => {
+    vi.spyOn(PropertyModel, "findOne").mockReturnValue(
+      leanQuery({
+        ...propertyRecord,
+        documents: [{ label: "DTCP approval letter", url: "/dtcp.pdf", verified: true }],
+      }),
+    );
+
+    const response = await request(app).get("/api/v1/public/properties/kurunji-garden");
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toMatchObject({
+      approvalStatus: "approved",
+      verified: false,
+      documents: [{ label: "DTCP approval letter", url: "/dtcp.pdf", verified: true }],
+    });
+  });
+
+  it("does not treat an unrelated verified document as approval evidence", async () => {
+    vi.spyOn(PropertyModel, "findOne").mockReturnValue(
+      leanQuery({
+        ...propertyRecord,
+        documents: [{ label: "Title deed", url: "/title-deed.pdf", verified: true }],
+      }),
+    );
+
+    const response = await request(app).get("/api/v1/public/properties/kurunji-garden");
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toMatchObject({
+      approvalStatus: "pending",
+      verified: false,
+      documents: [{ label: "Title deed", url: "/title-deed.pdf", verified: true }],
+    });
   });
 
   it("applies visibility, district and featured filters", async () => {

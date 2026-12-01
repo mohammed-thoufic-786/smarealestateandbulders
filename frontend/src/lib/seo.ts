@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { propertyMetaImageAlt, propertySeoApproval } from "./property-approval";
 import { SITE } from "./site";
 import type { Property } from "./types";
 
@@ -102,8 +103,7 @@ export function propertyTitle(property: Property): string {
 
 export function propertyDescription(property: Property): string {
   const { locality, district } = propertyPlace(property);
-  const hasVerifiedApproval = property.verified && Boolean(property.dtcpNumber);
-  const approval = hasVerifiedApproval ? `DTCP-approved plots (No. ${property.dtcpNumber})` : "Plots";
+  const approval = propertySeoApproval(property);
 
   return trimAtWordBoundary(
     `${property.title}: ${approval} in ${locality}, ${district}. View the original layout plan, brochure and enquire on WhatsApp.`,
@@ -113,12 +113,13 @@ export function propertyDescription(property: Property): string {
 
 export function propertyMetadata(property: Property): Metadata {
   const cover = property.images.find((image) => image.isCover) ?? property.images[0];
+  const fallbackImageAlt = `${property.title}, ${propertyPlace(property).locality}`;
   const image: MetaImage = cover
     ? {
         url: cover.url,
         width: cover.width,
         height: cover.height,
-        alt: cover.alt || `${property.title}, ${propertyPlace(property).locality}`,
+        alt: propertyMetaImageAlt(property, cover.alt, fallbackImageAlt),
       }
     : { url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: DEFAULT_OG_IMAGE_ALT };
 

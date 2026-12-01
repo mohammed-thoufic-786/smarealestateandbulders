@@ -7,7 +7,8 @@ import sitemap from "@/app/sitemap";
 import { SERVICE_LOCATIONS } from "@/lib/data/locations";
 import { PROPERTY_TYPE_PAGES } from "@/lib/data/property-types";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/schema";
-import { pageMetadata } from "@/lib/seo";
+import { propertyDtcpLine, propertyMetaImageAlt } from "@/lib/property-approval";
+import { pageMetadata, propertyDescription } from "@/lib/seo";
 import type { Property } from "@/lib/types";
 
 const BASE_URL = "https://www.smarealestates.com";
@@ -68,9 +69,9 @@ function sitemapProperty(slug: string, updatedAt: string): Property {
     images: [],
     documents: [],
     owner: { _id: "sma", name: "SMA Real Estate & Builders" },
-    approvalStatus: "approved",
+    approvalStatus: "pending",
     availabilityStatus: "available",
-    verified: true,
+    verified: false,
     featured: true,
     views: 0,
     createdAt: "2026-01-01T00:00:00.000Z",
@@ -248,6 +249,73 @@ describe("public SEO landing page metadata", () => {
     expect(new Set(SERVICE_LOCATIONS.map((location) => location.intro)).size).toBe(SERVICE_LOCATIONS.length);
     expect(new Set(PROPERTY_TYPE_PAGES.map((type) => type.slug)).size).toBe(PROPERTY_TYPE_PAGES.length);
     expect(new Set(PROPERTY_TYPE_PAGES.map((type) => type.intro)).size).toBe(PROPERTY_TYPE_PAGES.length);
+  });
+});
+
+describe("property approval SEO", () => {
+  function approvalProperty(overrides: Partial<Property> = {}): Property {
+    return {
+      ...sitemapProperty("kurunji-garden", PROPERTY_UPDATED_AT["kurunji-garden"]),
+      approvalNotes: "DTCP No. 223/2024, as printed in the original brochure.",
+      dtcpNumber: "223/2024",
+      documents: [
+        {
+          label: "DTCP No. 223/2024 (as printed in the brochure)",
+          url: "/properties/kurunji-garden/brochure.pdf",
+          verified: false,
+        },
+      ],
+      ...overrides,
+    };
+  }
+
+  it("attributes an unverified DTCP number to the brochure", () => {
+    const property = approvalProperty();
+    const description = propertyDescription(property);
+
+    expect(description).toContain("The brochure states DTCP No. 223/2024");
+    expect(description).not.toContain("DTCP-approved");
+    expect(description.toLowerCase()).not.toContain("verified");
+    expect(propertyDtcpLine(property)).toBe("The brochure states DTCP No. 223/2024");
+    expect(
+      propertyMetaImageAlt(
+        property,
+        "Aerial view of DTCP-approved plots",
+        "KURUNJI GARDEN, Narasinganur",
+      ),
+    ).toBe("KURUNJI GARDEN, Narasinganur");
+  });
+
+  it("allows DTCP approval wording when an approval document is verified", () => {
+    const property = approvalProperty({
+      documents: [
+        {
+          label: "DTCP approval letter",
+          url: "/properties/kurunji-garden/dtcp.pdf",
+          verified: true,
+        },
+      ],
+    });
+    const description = propertyDescription(property);
+
+    expect(description).toContain("DTCP-approved plots (No. 223/2024)");
+    expect(description).not.toContain("The brochure shows");
+    expect(
+      propertyMetaImageAlt(
+        property,
+        "Aerial view of DTCP-approved plots",
+        "KURUNJI GARDEN, Narasinganur",
+      ),
+    ).toBe("Aerial view of DTCP-approved plots");
+  });
+
+  it("does not claim approval when no DTCP number is recorded", () => {
+    const description = propertyDescription(
+      approvalProperty({ dtcpNumber: undefined, approvalNotes: "DTCP approved in the brochure." }),
+    );
+
+    expect(description).toContain(": Plots in");
+    expect(description).not.toContain("DTCP");
   });
 });
 

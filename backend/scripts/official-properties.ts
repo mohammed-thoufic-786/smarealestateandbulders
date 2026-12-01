@@ -81,7 +81,7 @@ export const OFFICIAL_PROPERTIES: OfficialPropertySeed[] = [
     images: [
       {
         url: "/properties/kurunji-garden/property-site.jpg",
-        alt: "Aerial view of KURUNJI GARDEN DTCP approved plots, Narasinganur, Villupuram",
+        alt: "Aerial view of KURUNJI GARDEN plots, Narasinganur, Villupuram",
         width: 1079,
         height: 581,
         isCover: true,
@@ -122,7 +122,7 @@ export const OFFICIAL_PROPERTIES: OfficialPropertySeed[] = [
     images: [
       {
         url: "/properties/kmb-garden/layout.jpg",
-        alt: "Original approved layout drawing of K.M.B GARDEN, Omalur, Salem",
+        alt: "Original K.M.B GARDEN layout drawing from the source brochure, Omalur, Salem",
         width: 3369,
         height: 2382,
         isCover: true,

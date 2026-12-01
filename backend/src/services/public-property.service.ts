@@ -35,6 +35,7 @@ const PUBLIC_PROPERTY_PROJECTION = [
   "documents",
   "approvalNotes",
   "dtcpNumber",
+  "verified",
   "featured",
   "propertyStatus",
   "publicationStatus",
@@ -158,7 +159,8 @@ function buildFilter(input: PublicPropertyQueryInput): FilterQuery<PropertyRecor
   if (input.facing) filter.facing = input.facing.toUpperCase();
   if (input.amenities?.length) filter.amenities = { $all: input.amenities };
   if (input.featured !== undefined) filter.featured = input.featured === "true";
-  if (input.verified === "true") filter.publicationStatus = "PUBLISHED";
+  if (input.verified === "true") filter.verified = true;
+  if (input.verified === "false") filter.verified = false;
 
   return filter;
 }
@@ -174,6 +176,13 @@ function buildSort(input: PublicPropertyQueryInput): Record<string, 1 | -1> {
     default:
       return { createdAt: -1 };
   }
+}
+
+function hasVerifiedApprovalDocument(documents: JsonRecord[]): boolean {
+  return documents.some(
+    (document) =>
+      document.verified === true && /\b(dtcp|approvals?|approved)\b/i.test(text(document.label)),
+  );
 }
 
 function toPublicProperty(value: JsonRecord) {
@@ -204,6 +213,7 @@ function toPublicProperty(value: JsonRecord) {
     : [];
   const createdAt = dateString(record.createdAt);
   const updatedAt = dateString(record.updatedAt) || createdAt;
+  const approvalStatus = hasVerifiedApprovalDocument(documents) ? "approved" : "pending";
 
   return {
     _id: text(record.id),
@@ -253,9 +263,9 @@ function toPublicProperty(value: JsonRecord) {
     approvalNotes: text(record.approvalNotes) || undefined,
     dtcpNumber: text(record.dtcpNumber) || undefined,
     owner: { _id: "sma", name: "SMA Real Estate & Builders" },
-    approvalStatus: "approved",
+    approvalStatus,
     availabilityStatus: BACKEND_STATUS_TO_FRONTEND[text(record.propertyStatus, "AVAILABLE")] ?? "available",
-    verified: true,
+    verified: record.verified === true,
     featured: record.featured === true,
     isDemo: false,
     views: 0,
