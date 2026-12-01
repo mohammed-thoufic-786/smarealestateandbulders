@@ -21,6 +21,7 @@ export function PropertyCard({
   className,
   priceClassName,
   priceLabel = "Price on request",
+  headingLevel = 3,
 }: {
   property: Property;
   priority?: boolean;
@@ -31,8 +32,10 @@ export function PropertyCard({
   className?: string;
   priceClassName?: string;
   priceLabel?: string;
+  headingLevel?: 2 | 3;
 }) {
   const cardImage = CARD_IMAGE_OVERRIDES[property.slug];
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const displayLocation = property.location.shortLocation ?? property.location.address;
   const cover = cardImage
     ? { url: cardImage, alt: `${property.title} brochure image, ${displayLocation}` }
@@ -94,11 +97,11 @@ export function PropertyCard({
             <p className="text-eyebrow font-semibold uppercase tracking-[0.16em] text-muted">
               SMA Real Estate
             </p>
-            <h3 className="mt-1.5 font-display text-property font-semibold leading-snug text-foreground">
+            <Heading className="mt-1.5 font-display text-property font-semibold leading-snug text-foreground">
               <Link href={`/property/${property.slug}`} className="hover:text-gold">
                 {property.title}
               </Link>
-            </h3>
+            </Heading>
           </div>
           <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </div>

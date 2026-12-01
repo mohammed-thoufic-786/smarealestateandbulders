@@ -23,7 +23,7 @@ function BuyEmptyState() {
       <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-gold/10 text-gold">
         <SearchX className="h-5 w-5" />
       </span>
-      <h3 className="text-subheading font-semibold text-primary">No properties match your filters</h3>
+      <h2 className="text-subheading font-semibold text-primary">No properties match your filters</h2>
       <p className="mt-1.5 max-w-sm text-body text-muted">
         Try widening your budget, removing a filter, or exploring a nearby area.
       </p>
@@ -79,6 +79,7 @@ export async function ListingView({
                     property={property}
                     variant={view}
                     priceClassName="text-[13px]"
+                    headingLevel={2}
                   />
                 ))}
               </div>

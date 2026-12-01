@@ -11,6 +11,12 @@ import { pageMetadata } from "@/lib/seo";
 import type { Property } from "@/lib/types";
 
 const BASE_URL = "https://www.smarealestates.com";
+function titleText(title: unknown): string {
+  if (typeof title === "string") return title;
+  if (title && typeof title === "object" && "absolute" in title) return String(title.absolute);
+  if (title && typeof title === "object" && "default" in title) return String(title.default);
+  return "";
+}
 const STATIC_PATHS = [
   "/",
   "/buy",
@@ -224,7 +230,7 @@ describe("public SEO landing page metadata", () => {
 
     expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(metadata.alternates).toEqual({ canonical: `${BASE_URL}/locations/ulundurpet` });
-    expect(String(metadata.title)).toContain("Ulundurpet");
+    expect(titleText(metadata.title)).toBe("Property in Ulundurpet | SMA Real Estate & Builders");
     expect(String(metadata.description)).toContain("Ulundurpet");
   });
 

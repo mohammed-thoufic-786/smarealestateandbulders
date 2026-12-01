@@ -40,7 +40,7 @@ export async function generateMetadata({
   const properties = await getPropertiesByIds(location.propertySlugs);
   const hasListings = properties.length > 0;
 
-  return pageMetadata({
+  const metadata = pageMetadata({
     title: hasListings
       ? `Plots for Sale in ${location.name}, Tamil Nadu`
       : `Property Enquiries in ${location.name}, Tamil Nadu`,
@@ -49,6 +49,8 @@ export async function generateMetadata({
     canonical: `${SITE.url}/locations/${location.slug}`,
     robots: { index: true, follow: true },
   });
+
+  return location.seoTitle ? { ...metadata, title: { absolute: location.seoTitle } } : metadata;
 }
 
 export default async function LocationPage({
