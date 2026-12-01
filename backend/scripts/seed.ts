@@ -76,10 +76,11 @@ async function main(): Promise<void> {
       featured: true,
     };
 
+    const now = new Date();
     const result = await PropertyModel.updateOne(
       { slug: property.slug },
-      { $setOnInsert: document },
-      { upsert: true },
+      { $setOnInsert: { ...document, createdAt: now, updatedAt: now } },
+      { upsert: true, timestamps: false },
     );
 
     if (result.upsertedCount > 0) inserted += 1;

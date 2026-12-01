@@ -56,8 +56,8 @@ const propertyRecord = {
   featured: true,
   propertyStatus: "AVAILABLE",
   publicationStatus: "PUBLISHED",
-  createdAt: "2026-11-01T00:00:00.000Z",
-  updatedAt: "2026-11-02T00:00:00.000Z",
+  createdAt: new Date("2026-11-01T00:00:00.000Z"),
+  updatedAt: new Date("2026-11-02T00:00:00.000Z"),
 };
 
 async function publicAgent() {
@@ -94,6 +94,11 @@ describe("Phase 9 public API", () => {
       approvalNotes: "DTCP approved as printed in the brochure.",
       dtcpNumber: "223/2024",
       approvalStatus: "approved",
+    });
+    expect(response.body.data.items[0]).toMatchObject({
+      createdAt: "2026-11-01T00:00:00.000Z",
+      updatedAt: "2026-11-02T00:00:00.000Z",
+      publishedAt: "2026-11-02T00:00:00.000Z",
     });
     expect(response.body.pagination).toMatchObject({ total: 1, page: 1, limit: 9, totalPages: 1 });
     expect(response.headers["cache-control"]).toContain("s-maxage=300");

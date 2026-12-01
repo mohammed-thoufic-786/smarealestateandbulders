@@ -152,6 +152,9 @@ describe("Phase 5 protected admin API", () => {
   it("archives a property instead of deleting it", async () => {
     const { agent, csrfToken } = await authenticatedAgent();
     const id = new Types.ObjectId();
+    vi.spyOn(PropertyModel, "findById").mockReturnValue(
+      leanQuery({ _id: id, publicationStatus: "PUBLISHED" }),
+    );
     vi.spyOn(PropertyModel, "findOneAndUpdate").mockReturnValue(
       leanQuery({ _id: id, publicationStatus: "ARCHIVED" }),
     );
@@ -162,6 +165,57 @@ describe("Phase 5 protected admin API", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.data.publicationStatus).toBe("ARCHIVED");
+  });
+
+  it("does not advance updatedAt for an unchanged property patch", async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    const id = new Types.ObjectId();
+    const existing = {
+      _id: id,
+      ...validProperty,
+      priceUnit: "TOTAL",
+      state: "Tamil Nadu",
+      areaUnit: "SQFT",
+      amenities: [],
+      images: [],
+      documents: [],
+      propertyStatus: "AVAILABLE",
+      publicationStatus: "DRAFT",
+      featured: false,
+      updatedAt: new Date("2026-11-02T00:00:00.000Z"),
+    };
+    vi.spyOn(PropertyModel, "findById").mockReturnValue(leanQuery(existing));
+    const updateSpy = vi.spyOn(PropertyModel, "findOneAndUpdate");
+
+    const response = await agent
+      .patch(`/api/v1/admin/properties/${id.toString()}`)
+      .set("x-csrf-token", csrfToken)
+      .send(validProperty);
+
+    expect(response.status).toBe(200);
+    expect(updateSpy).not.toHaveBeenCalled();
+    expect(response.body.data.updatedAt).toBe("2026-11-02T00:00:00.000Z");
+  });
+
+  it("does not re-archive an already archived property", async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    const id = new Types.ObjectId();
+    vi.spyOn(PropertyModel, "findById").mockReturnValue(
+      leanQuery({
+        _id: id,
+        publicationStatus: "ARCHIVED",
+        updatedAt: new Date("2026-11-03T00:00:00.000Z"),
+      }),
+    );
+    const updateSpy = vi.spyOn(PropertyModel, "findOneAndUpdate");
+
+    const response = await agent
+      .delete(`/api/v1/admin/properties/${id.toString()}`)
+      .set("x-csrf-token", csrfToken);
+
+    expect(response.status).toBe(200);
+    expect(updateSpy).not.toHaveBeenCalled();
+    expect(response.body.data.updatedAt).toBe("2026-11-03T00:00:00.000Z");
   });
 
   it("updates a lead and appends a note", async () => {

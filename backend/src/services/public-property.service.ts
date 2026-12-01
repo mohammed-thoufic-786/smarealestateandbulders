@@ -100,6 +100,13 @@ function text(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
 }
 
+function dateString(value: unknown): string {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? "" : value.toISOString();
+  }
+  return typeof value === "string" ? value : "";
+}
+
 function number(value: unknown, fallback = 0): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
@@ -195,8 +202,8 @@ function toPublicProperty(value: JsonRecord) {
           verified: document.verified === true,
         }))
     : [];
-  const createdAt = text(record.createdAt, new Date().toISOString());
-  const updatedAt = text(record.updatedAt, createdAt);
+  const createdAt = dateString(record.createdAt);
+  const updatedAt = dateString(record.updatedAt) || createdAt;
 
   return {
     _id: text(record.id),

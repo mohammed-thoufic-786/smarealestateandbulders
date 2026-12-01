@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import type { FilterQuery } from "mongoose";
 import { PropertyModel, type PropertyRecord } from "../models";
 import { ERROR_CODES, HTTP_STATUS } from "../constants/http";
@@ -95,9 +96,21 @@ export async function updateProperty(
   actorId: string,
 ): Promise<Record<string, unknown>> {
   try {
+    const existing = await PropertyModel.findById(id).lean().exec();
+    if (!existing) throw propertyNotFound();
+
+    const changes = Object.fromEntries(
+      Object.entries(input).filter(
+        ([field, value]) =>
+          !isDeepStrictEqual(existing[field as keyof PropertyRecord], value),
+      ),
+    ) as Partial<UpdatePropertyInput>;
+
+    if (Object.keys(changes).length === 0) return serializeRecord(existing);
+
     const property = await PropertyModel.findOneAndUpdate(
       { _id: id },
-      { $set: { ...input, updatedBy: actorId } },
+      { $set: { ...changes, updatedBy: actorId } },
       { new: true, runValidators: true },
     )
       .lean()
@@ -117,6 +130,10 @@ export async function archiveProperty(
   id: string,
   actorId: string,
 ): Promise<Record<string, unknown>> {
+  const existing = await PropertyModel.findById(id).lean().exec();
+  if (!existing) throw propertyNotFound();
+  if (existing.publicationStatus === "ARCHIVED") return serializeRecord(existing);
+
   const property = await PropertyModel.findOneAndUpdate(
     { _id: id },
     { $set: { publicationStatus: "ARCHIVED", updatedBy: actorId } },
