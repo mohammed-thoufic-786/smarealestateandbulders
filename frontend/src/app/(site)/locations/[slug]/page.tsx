@@ -44,9 +44,7 @@ export async function generateMetadata({
     title: hasListings
       ? `Plots for Sale in ${location.name}, Tamil Nadu`
       : `Property Enquiries in ${location.name}, Tamil Nadu`,
-    description: hasListings
-      ? `${location.intro} Browse official SMA properties, layout plans and enquiry options.`
-      : `${location.intro} Ask our team about current availability, documents and site visits in ${location.name}.`,
+    description: location.metaDescription,
     path: `/locations/${location.slug}`,
     canonical: `${SITE.url}/locations/${location.slug}`,
     robots: { index: true, follow: true },
@@ -75,6 +73,10 @@ export default async function LocationPage({
       a: properties.length
         ? `Yes. SMA currently publishes ${properties.length} official ${properties.length === 1 ? "property" : "properties"} connected with ${location.name}. Each page includes the original layout drawing where available.`
         : `SMA does not currently publish an official property in ${location.name}. Use the enquiry button on this page and our team will share what is available.`,
+    },
+    {
+      q: `What should I check before buying in ${location.name}?`,
+      a: `${location.localContext} ${location.buyingNotes.join(" ")}`,
     },
     {
       q: `Can I ask about a site visit in ${location.name}?`,
@@ -107,10 +109,29 @@ export default async function LocationPage({
           <h2 className="font-display text-heading font-bold text-foreground">
             About {location.name}
           </h2>
-          <p className="mt-3 text-pretty text-body leading-relaxed text-muted">{location.intro}</p>
+          <p className="mt-3 text-pretty text-body leading-relaxed text-muted">
+            {location.localContext}
+          </p>
           <p className="mt-2 flex items-center gap-2 text-body text-muted">
             <MapPin className="h-4 w-4 shrink-0 text-gold" /> {location.district}, Tamil Nadu
           </p>
+        </section>
+
+        <section className="mt-12 max-w-3xl">
+          <h2 className="font-display text-heading font-bold text-foreground">
+            What to check in {location.name}
+          </h2>
+          <ul className="mt-5 space-y-3">
+            {location.buyingNotes.map((note) => (
+              <li
+                key={note}
+                className="flex gap-3 rounded-xl border border-gold/20 bg-surface p-4 text-body leading-relaxed text-muted"
+              >
+                <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
+                <span>{note}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="mt-12" aria-labelledby="location-properties">

@@ -12,7 +12,7 @@ export function generateMetadata(): Metadata {
   return pageMetadata({
     title: "Locations We Serve in Tamil Nadu",
     description:
-      "Explore the Tamil Nadu towns we cover, including Villupuram, Salem, Ulundurpet, Vikravandi and Kanchipuram. See SMA properties by location.",
+      "Explore SMA service locations across Salem, Kallakurichi, Villupuram, Chengalpattu, Kanchipuram and Tiruvannamalai districts. View official plots and enquiry options.",
     path: "/locations",
   });
 }
