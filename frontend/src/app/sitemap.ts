@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SERVICE_LOCATIONS } from "@/lib/data/locations";
 import { PROPERTY_TYPE_PAGES } from "@/lib/data/property-types";
-import { getPropertiesByIds, listProperties, listPublishedProperties } from "@/lib/data/repository";
+import { listPublishedProperties } from "@/lib/data/repository";
 import { SITE } from "@/lib/site";
 import type { Property } from "@/lib/types";
 
@@ -32,7 +32,12 @@ function latestUpdatedAt(items: Property[]): Date | undefined {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE.url.replace(/\/$/, "");
-  const publishedProperties = await listPublishedProperties();
+  const publishedProperties = (await listPublishedProperties()).filter(
+    (property) => Boolean(property.slug),
+  );
+  const propertiesBySlug = new Map(
+    publishedProperties.map((property) => [property.slug, property]),
+  );
   const entries: MetadataRoute.Sitemap = [];
   const seen = new Set<string>();
 
@@ -52,17 +57,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const location of SERVICE_LOCATIONS) {
-    const properties = await getPropertiesByIds(location.propertySlugs);
+    const properties = location.propertySlugs
+      .map((slug) => propertiesBySlug.get(slug))
+      .filter((property): property is Property => Boolean(property));
     addEntry(`/locations/${location.slug}`, latestUpdatedAt(properties));
   }
 
   for (const type of PROPERTY_TYPE_PAGES) {
-    const { items } = await listProperties({
-      category: type.category,
-      listingType: "buy",
-      limit: 48,
-    });
-    addEntry(`/buy/type/${type.slug}`, latestUpdatedAt(items));
+    const properties = publishedProperties.filter(
+      (property) => property.category === type.category && property.listingType === "buy",
+    );
+    addEntry(`/buy/type/${type.slug}`, latestUpdatedAt(properties));
   }
 
   return entries;

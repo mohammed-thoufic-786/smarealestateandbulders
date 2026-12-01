@@ -11,8 +11,24 @@ import { pageMetadata } from "@/lib/seo";
 import type { Property } from "@/lib/types";
 
 const BASE_URL = "https://www.smarealestates.com";
+const STATIC_PATHS = [
+  "/",
+  "/buy",
+  "/locations",
+  "/about",
+  "/contact",
+  "/faq",
+  "/privacy",
+  "/terms",
+] as const;
 const OTHER_OFFICIAL_PROPERTY_SLUGS = ["prestige-garden", "sma-garden", "kmb-garden"] as const;
 const OFFICIAL_PROPERTY_SLUGS = [...OTHER_OFFICIAL_PROPERTY_SLUGS, "kurunji-garden"] as const;
+const PROPERTY_UPDATED_AT = {
+  "prestige-garden": "2026-01-01T00:00:00.000Z",
+  "sma-garden": "2026-01-02T00:00:00.000Z",
+  "kmb-garden": "2026-01-03T00:00:00.000Z",
+  "kurunji-garden": "2026-01-04T00:00:00.000Z",
+} as const;
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -21,7 +37,7 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-function sitemapProperty(slug: string): Property {
+function sitemapProperty(slug: string, updatedAt: string): Property {
   return {
     _id: slug,
     slug,
@@ -52,11 +68,13 @@ function sitemapProperty(slug: string): Property {
     featured: true,
     views: 0,
     createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
+    updatedAt,
   };
 }
 
-const SITEMAP_PROPERTIES = OFFICIAL_PROPERTY_SLUGS.map(sitemapProperty);
+const SITEMAP_PROPERTIES = OFFICIAL_PROPERTY_SLUGS.map((slug) =>
+  sitemapProperty(slug, PROPERTY_UPDATED_AT[slug]),
+);
 
 function sitemapFetch(url: string): Response {
   const parsed = new URL(url);
@@ -103,20 +121,19 @@ describe("sitemap metadata", () => {
   it("includes only canonical, published and indexable routes", async () => {
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
+    const paths = new Set(urls.map((url) => new URL(url).pathname));
+    const expectedPaths = new Set([
+      ...STATIC_PATHS,
+      ...SERVICE_LOCATIONS.map((location) => `/locations/${location.slug}`),
+      ...PROPERTY_TYPE_PAGES.map((type) => `/buy/type/${type.slug}`),
+      ...OFFICIAL_PROPERTY_SLUGS.map((slug) => `/property/${slug}`),
+    ]);
 
     expect(new Set(urls).size).toBe(urls.length);
-    expect(urls).toContain(`${BASE_URL}/`);
-    expect(urls).toContain(`${BASE_URL}/property/kurunji-garden`);
-    for (const slug of OTHER_OFFICIAL_PROPERTY_SLUGS) {
-      expect(urls).toContain(`${BASE_URL}/property/${slug}`);
-    }
-    for (const location of SERVICE_LOCATIONS) {
-      expect(urls).toContain(`${BASE_URL}/locations/${location.slug}`);
-    }
-    for (const type of PROPERTY_TYPE_PAGES) {
-      expect(urls).toContain(`${BASE_URL}/buy/type/${type.slug}`);
-    }
+    expect(paths).toEqual(expectedPaths);
     expect(urls).not.toContain(`${BASE_URL}/admin`);
+    expect(urls).not.toContain(`${BASE_URL}/admin/properties`);
+    expect(urls).not.toContain(`${BASE_URL}/api/v1/public/properties`);
     expect(urls.every((url) => !url.startsWith("https://smarealestates.com/"))).toBe(true);
     expect(urls.every((url) => url.startsWith(`${BASE_URL}/`) || url === BASE_URL)).toBe(true);
     expect(
@@ -128,21 +145,36 @@ describe("sitemap metadata", () => {
 
   it("does not invent last-modified dates for static pages", async () => {
     const entries = await sitemap();
-    const staticPaths = [
-      "/",
-      "/buy",
-      "/locations",
-      "/about",
-      "/contact",
-      "/faq",
-      "/privacy",
-      "/terms",
-    ];
-    for (const path of staticPaths) {
+
+    for (const path of STATIC_PATHS) {
       const entry = entries.find((item) => item.url === `${BASE_URL}${path}`);
       expect(entry).toBeDefined();
       expect(entry).not.toHaveProperty("lastModified");
     }
+  });
+
+  it("uses actual property update timestamps for property-backed routes", async () => {
+    const entries = await sitemap();
+    const findEntry = (path: string) =>
+      entries.find((entry) => entry.url === `${BASE_URL}${path}`);
+
+    for (const slug of OFFICIAL_PROPERTY_SLUGS) {
+      expect(findEntry(`/property/${slug}`)?.lastModified).toEqual(
+        new Date(PROPERTY_UPDATED_AT[slug]),
+      );
+    }
+
+    expect(findEntry("/locations/salem")?.lastModified).toEqual(
+      new Date(PROPERTY_UPDATED_AT["kmb-garden"]),
+    );
+    expect(findEntry("/locations/villupuram")?.lastModified).toEqual(
+      new Date(PROPERTY_UPDATED_AT["kurunji-garden"]),
+    );
+    expect(findEntry("/locations/ulundurpet")).not.toHaveProperty("lastModified");
+    expect(findEntry("/buy/type/residential-plot")?.lastModified).toEqual(
+      new Date(PROPERTY_UPDATED_AT["kurunji-garden"]),
+    );
+    expect(findEntry("/buy/type/villa")).not.toHaveProperty("lastModified");
   });
 });
 
