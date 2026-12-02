@@ -70,7 +70,7 @@ export function enquiryWhatsappMessage(input: {
   customerMessage?: string;
 }): string {
   const lines = [
-    "Hello SMA Real Estates,",
+    "Hello SMA Real Estate & Builders,",
     "",
     "I am interested in one of your properties.",
     "",

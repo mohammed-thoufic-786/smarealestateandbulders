@@ -25,6 +25,7 @@ const envSchema = z.object({
   FRONTEND_ORIGIN: z.string().url().default("http://localhost:3000"),
   REVALIDATE_URL: z.string().url().optional(),
   REVALIDATE_SECRET: z.string().min(32).optional(),
+  SCHEDULER_SECRET: z.string().min(32).optional(),
   SESSION_SECRET: z.string().min(32).optional(),
   JWT_SECRET: z.string().min(32).optional(),
   SESSION_COOKIE_NAME: z.string().min(1).default("sma.admin.sid"),

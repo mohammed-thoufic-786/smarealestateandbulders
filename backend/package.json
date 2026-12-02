@@ -2,7 +2,7 @@
   "name": "sma-real-estates-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Express API for SMA Real Estates",
+  "description": "Express API for SMA Real Estate & Builders",
   "main": "dist/server.js",
   "engines": {
     "node": ">=20"

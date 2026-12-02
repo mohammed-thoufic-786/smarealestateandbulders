@@ -1,14 +1,16 @@
-import { Building2, Layers, MapPinned, Building, CalendarCheck2, MapPin } from "lucide-react";
+import { Building2, MapPin, MapPinned } from "lucide-react";
 import { Counter } from "@/components/ui/counter";
+import {
+  DISTRICTS_COVERED,
+  LOCATIONS_SERVED,
+  PROJECTS_PUBLISHED,
+} from "@/lib/data/site-metrics";
 import { SectionHeading } from "./section-heading";
 
 const METRICS = [
-  { icon: Building2, value: 100, suffix: "+", label: "Delivered projects" },
-  { icon: Layers, value: 1000, suffix: "+", label: "Happy Families" },
-  { icon: MapPin, value: 7, suffix: "+", label: "Operating districts" },
-  { icon: Building, value: 500, suffix: "+", label: "Properties listed" },
-  { icon: MapPinned, value: 10, suffix: "+", label: "Cities & towns covered" },
-  { icon: CalendarCheck2, value: 40, suffix: "+", label: "Years of experience" },
+  { icon: Building2, value: PROJECTS_PUBLISHED, label: "Official projects published" },
+  { icon: MapPinned, value: LOCATIONS_SERVED, label: "Service locations" },
+  { icon: MapPin, value: DISTRICTS_COVERED, label: "Districts covered" },
 ];
 
 export function SuccessInNumbers() {
@@ -16,8 +18,8 @@ export function SuccessInNumbers() {
     <section className="border-y border-gold/25 bg-foreground">
       <div className="container-x py-12 sm:py-24">
         <SectionHeading
-          title="Our success in numbers"
-          description="Four decades of building across Tamil Nadu — delivered projects, homes handed over and the ground we cover today."
+          title="Our published coverage"
+          description="A factual snapshot of the official projects and service locations currently published by SMA Real Estate & Builders."
           align="center"
           inverted
         />
@@ -32,7 +34,7 @@ export function SuccessInNumbers() {
                 <m.icon className="h-5 w-5" />
               </span>
               <p className="font-display text-4xl font-bold text-gold">
-                <Counter value={m.value} suffix={m.suffix} />
+                <Counter value={m.value} />
               </p>
               <p className="text-sm text-white/70">{m.label}</p>
             </div>

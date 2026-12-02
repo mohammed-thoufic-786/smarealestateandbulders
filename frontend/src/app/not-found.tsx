@@ -4,7 +4,7 @@ import { Compass, Home, Search } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 
 export const metadata: Metadata = {
-  title: { absolute: "Page not found | SMA Real Estate" },
+  title: { absolute: "Page not found | SMA Real Estate & Builders" },
   description: "The page you requested is not available. Browse SMA properties, locations or contact our team.",
   alternates: { canonical: null },
   openGraph: null,

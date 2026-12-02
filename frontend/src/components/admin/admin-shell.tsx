@@ -12,6 +12,7 @@ import {
   Loader2,
   LogOut,
   Menu,
+  Newspaper,
   UserRound,
   X,
 } from "lucide-react";
@@ -23,6 +24,7 @@ import { useAdminAuth } from "./admin-auth-provider";
 const adminLinks = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/properties", label: "Properties", icon: Building2 },
+  { href: "/admin/blog", label: "Blog", icon: Newspaper },
   { href: "/admin/leads", label: "Leads", icon: UserRound },
   { href: "/admin/enquiries", label: "Enquiries", icon: FileText },
   { href: "/admin/uploads", label: "Uploads", icon: Images },

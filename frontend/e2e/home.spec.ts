@@ -63,13 +63,14 @@ test("home hero uses the exact premium positioning copy", async ({ page }) => {
   );
 });
 
-test("home page shows the supplied customer reviews and avatars", async ({ page }) => {
+test("home page does not render unapproved customer reviews, ratings, or avatars", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText(/Naanga plot vaanganum nu search pannitu irundhom/)).toBeVisible();
-  await expect(page.getByText(/Starting la konjam doubts irundhuchu/)).toBeVisible();
-  await expect(page.getByText(/SMA Real Estate & Builders team-oda experience nalla irundhuchu/)).toBeVisible();
+  await expect(page.getByText(/Naanga plot vaanganum nu search pannitu irundhom/)).toHaveCount(0);
+  await expect(page.getByText(/Starting la konjam doubts irundhuchu/)).toHaveCount(0);
+  await expect(page.getByText(/SMA Real Estate & Builders team-oda experience nalla irundhuchu/)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "In their words", exact: true })).toHaveCount(0);
   for (const name of ["Iyyanar Appan", "Vengatesh", "Saranraj"]) {
-    await expect(page.locator(`img[alt="${name}"]`)).toBeVisible();
+    await expect(page.locator(`img[alt="${name}"]`)).toHaveCount(0);
   }
 });
 

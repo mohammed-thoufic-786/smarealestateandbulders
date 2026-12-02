@@ -12,6 +12,9 @@ const adminRoutes = [
   "/admin/enquiries",
   "/admin/enquiries/enquiry-1",
   "/admin/uploads",
+  "/admin/blog",
+  "/admin/blog/new",
+  "/admin/blog/blog-1",
 ];
 
 const longTitle = "Kurunji Garden Official Brochure Listing With An Exceptionally Long Title For Responsive Testing";
@@ -75,6 +78,34 @@ const enquiryRecord = {
   history: [{ status: "NEW", note: longTitle, createdAt: "2026-01-15T10:30:00.000Z" }],
 };
 
+const blogRecord = {
+  id: "blog-1",
+  title: "Kurunji Garden Buying Guide With An Exceptionally Long Title For Responsive Testing",
+  slug: "kurunji-garden-buying-guide",
+  summary: "A practical guide to choosing a plotted development in Tamil Nadu.",
+  content: "# Buying guide\n\nA short article used by the responsive test suite.",
+  author: "SMA Real Estate & Builders",
+  category: "Buying guides",
+  tags: ["plots", "kurunji garden"],
+  focusKeyword: "plotted development",
+  secondaryKeywords: ["gated community"],
+  seoTitle: "Kurunji Garden Buying Guide",
+  metaDescription: "A practical guide to choosing a plotted development.",
+  canonicalUrl: "",
+  ogTitle: "",
+  ogDescription: "",
+  status: "DRAFT",
+  frequency: "WEEKLY",
+  scheduledFor: null,
+  publishedAt: null,
+  createdAt: "2026-01-15T10:30:00.000Z",
+  updatedAt: "2026-01-15T10:30:00.000Z",
+  cover: { url: "", alt: "", publicId: "" },
+  internalLinks: [],
+  inboundLinks: [],
+  externalLinks: [],
+};
+
 const uploadRecord = {
   public_id: longPublicId,
   secure_url: "https://res.cloudinary.com/demo/image/upload/sample.jpg",
@@ -125,6 +156,15 @@ async function mockAdminApi(page: Page, authenticated: { value: boolean }) {
 
     if (path.startsWith("/api/v1/admin/uploads")) {
       return json({ success: true, data: { items: [uploadRecord], nextCursor: "" } });
+    }
+
+    if (path.startsWith("/api/v1/admin/blog")) {
+      if (path !== "/api/v1/admin/blog") return json({ success: true, data: blogRecord });
+      return json({
+        success: true,
+        data: { items: [blogRecord] },
+        pagination: { total: 1, page: 1, limit: 100, totalPages: 1 },
+      });
     }
 
     if (path === "/api/v1/admin/dashboard") {

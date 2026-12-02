@@ -22,6 +22,7 @@ const STATIC_PATHS = [
   "/",
   "/buy",
   "/locations",
+  "/blog",
   "/about",
   "/contact",
   "/faq",
@@ -83,8 +84,31 @@ const SITEMAP_PROPERTIES = OFFICIAL_PROPERTY_SLUGS.map((slug) =>
   sitemapProperty(slug, PROPERTY_UPDATED_AT[slug]),
 );
 
+const SITEMAP_BLOG = {
+  id: "blog-1",
+  title: "A published guide",
+  slug: "published-guide",
+  summary: "A published article used to verify sitemap inclusion.",
+  content: "This fixture content is long enough to represent a published article body.",
+  author: "SMA Real Estate & Builders",
+  category: "Buying guides",
+  tags: ["plots"],
+  publishedAt: "2026-01-05T00:00:00.000Z",
+  updatedAt: "2026-01-06T00:00:00.000Z",
+  readingMinutes: 1,
+  internalLinks: [],
+  externalLinks: [],
+};
+
 function sitemapFetch(url: string): Response {
   const parsed = new URL(url);
+  if (parsed.pathname === "/api/v1/public/blog") {
+    return jsonResponse({
+      success: true,
+      data: { items: [SITEMAP_BLOG] },
+      pagination: { total: 1, page: 1, limit: 48, totalPages: 1 },
+    });
+  }
   if (parsed.pathname !== "/api/v1/public/properties") {
     return jsonResponse({ success: false }, 404);
   }
@@ -134,6 +158,7 @@ describe("sitemap metadata", () => {
       ...SERVICE_LOCATIONS.map((location) => `/locations/${location.slug}`),
       ...PROPERTY_TYPE_PAGES.map((type) => `/buy/type/${type.slug}`),
       ...OFFICIAL_PROPERTY_SLUGS.map((slug) => `/property/${slug}`),
+      `/blog/${SITEMAP_BLOG.slug}`,
     ]);
 
     expect(new Set(urls).size).toBe(urls.length);
@@ -183,6 +208,15 @@ describe("sitemap metadata", () => {
     );
     expect(findEntry("/buy/type/villa")).not.toHaveProperty("lastModified");
   });
+
+  it("includes published blog articles with their update timestamps", async () => {
+    const entries = await sitemap();
+    const entry = entries.find(
+      (item) => item.url === `${BASE_URL}/blog/${SITEMAP_BLOG.slug}`,
+    );
+
+    expect(entry?.lastModified).toEqual(new Date(SITEMAP_BLOG.updatedAt));
+  });
 });
 
 describe("page metadata", () => {
@@ -196,9 +230,9 @@ describe("page metadata", () => {
     expect(metadata.alternates).toEqual({ canonical: "/contact" });
     expect(metadata.openGraph).toMatchObject({
       url: "/contact",
-      title: "Contact Us | SMA Real Estate",
+      title: "Contact Us | SMA Real Estate & Builders",
     });
-    expect(metadata.twitter).toMatchObject({ title: "Contact Us | SMA Real Estate" });
+    expect(metadata.twitter).toMatchObject({ title: "Contact Us | SMA Real Estate & Builders" });
   });
 
   it("marks the contact page as indexable with an exact www canonical", () => {

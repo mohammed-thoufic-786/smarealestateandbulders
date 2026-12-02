@@ -70,6 +70,7 @@ export function SectionHeading({
       {action && (
         <Link
           href={action.href}
+          aria-label={action.label}
           data-analytics-event={actionContentId ? "select_content" : undefined}
           data-analytics-content-id={actionContentId}
           data-analytics-location="home_section"

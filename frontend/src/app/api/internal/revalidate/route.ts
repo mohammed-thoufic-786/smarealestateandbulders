@@ -18,13 +18,23 @@ export async function POST(request: Request) {
   }
 
   let slug: string | undefined;
+  let type: "property" | "blog" = "property";
   try {
-    const body = (await request.json()) as { slug?: unknown };
+    const body = (await request.json()) as { slug?: unknown; type?: unknown };
     if (typeof body.slug === "string" && /^[a-z0-9-]{1,220}$/.test(body.slug)) {
       slug = body.slug;
     }
+    if (body.type === "blog" || body.type === "property") {
+      type = body.type;
+    }
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  if (type === "blog") {
+    revalidateTag("blogs", "max");
+    if (slug) revalidateTag(`blog:${slug}`, "max");
+    return NextResponse.json({ ok: true, revalidated: slug ? `blog:${slug}` : "blogs" });
   }
 
   revalidateTag("properties", "max");

@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
     default: HOME_TITLE,
-    template: "%s | SMA Real Estate",
+    template: "%s | SMA Real Estate & Builders",
   },
   description: HOME_DESCRIPTION,
   authors: [{ name: SITE.legalName }],

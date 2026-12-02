@@ -11,7 +11,7 @@ export async function FeaturedProperties() {
         title="Plots for sale in Villupuram & Salem"
         subtitle="Our official projects"
         description="Browse plots for sale and ask our team about official options in Villupuram and Salem. Explore genuine SMA properties, each with its original layout drawing and a direct enquiry line to our team."
-        action={{ href: "/buy", label: "View all properties" }}
+        action={{ href: "/buy", label: "View All Properties" }}
       />
       {properties.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-gold/30 bg-surface px-6 py-8 text-center text-body text-muted sm:mt-10">

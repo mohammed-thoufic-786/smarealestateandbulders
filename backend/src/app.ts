@@ -7,6 +7,7 @@ import pinoHttp from "pino-http";
 import { getEnv } from "./config/env";
 import { logger } from "./config/logger";
 import { sessionMiddleware } from "./config/session";
+import { API_PREFIX } from "./constants/http";
 import { initializeCsrf, requireCsrf } from "./middleware/csrf";
 import { errorHandler } from "./middleware/error";
 import { notFoundHandler } from "./middleware/not-found";
@@ -14,6 +15,7 @@ import { apiRateLimiter } from "./middleware/rate-limit";
 import { requestId } from "./middleware/request-id";
 import { securityHeaders } from "./middleware/security";
 import { routes } from "./routes";
+import { internalRouter } from "./routes/internal.routes";
 
 function nodeRequestId(request: IncomingMessage): string {
   return (request as IncomingMessage & { id?: string }).id ?? randomUUID();
@@ -48,6 +50,7 @@ export function createApp(): Application {
   app.use(sessionMiddleware());
   app.use(initializeCsrf);
   app.use(apiRateLimiter);
+  app.use(`${API_PREFIX}/internal`, internalRouter);
   app.use(requireCsrf);
   app.use(routes);
   app.use(notFoundHandler);

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { listAllPublishedBlogs } from "@/lib/data/blog-repository";
 import { SERVICE_LOCATIONS } from "@/lib/data/locations";
 import { PROPERTY_TYPE_PAGES } from "@/lib/data/property-types";
 import { listPublishedProperties } from "@/lib/data/repository";
@@ -9,6 +10,7 @@ const STATIC_ROUTES = [
   "/",
   "/buy",
   "/locations",
+  "/blog",
   "/about",
   "/contact",
   "/faq",
@@ -35,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const publishedProperties = (await listPublishedProperties()).filter(
     (property) => Boolean(property.slug),
   );
+  const publishedBlogs = await listAllPublishedBlogs();
   const propertiesBySlug = new Map(
     publishedProperties.map((property) => [property.slug, property]),
   );
@@ -54,6 +57,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const property of publishedProperties) {
     addEntry(`/property/${property.slug}`, validDate(property.updatedAt));
+  }
+
+  for (const blog of publishedBlogs) {
+    if (!blog.slug) continue;
+    addEntry(`/blog/${blog.slug}`, validDate(blog.updatedAt));
   }
 
   for (const location of SERVICE_LOCATIONS) {

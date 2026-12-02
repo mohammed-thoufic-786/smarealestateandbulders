@@ -1,4 +1,5 @@
 export * from "./activity-log.model";
+export * from "./blog.model";
 export * from "./enquiry.model";
 export * from "./lead.model";
 export * from "./location.model";

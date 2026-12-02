@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { propertyMetaImageAlt, propertySeoApproval } from "./property-approval";
 import { SITE } from "./site";
-import type { Property } from "./types";
+import type { BlogPost, Property } from "./types";
 
 const DEFAULT_OG_IMAGE = "/og-home.jpg";
 const DEFAULT_OG_IMAGE_ALT = "SMA Real Estate & Builders — plots and villas in Tamil Nadu";
-const BRAND_SUFFIX = "SMA Real Estate";
-export const HOME_TITLE = "Plots & Villas in Villupuram & Salem | SMA Real Estate";
+const BRAND_SUFFIX = "SMA Real Estate & Builders";
+export const HOME_TITLE = "Plots & Villas in Villupuram & Salem | SMA Real Estate & Builders";
 
 export const HOME_DESCRIPTION = `Official plots, villas and land enquiries in Villupuram, Salem and across Tamil Nadu. Document-first process. Call us on ${SITE.displayPhone}.`;
 
@@ -43,6 +43,11 @@ export interface PageMetaInput {
   absoluteTitle?: string;
   canonical?: string | null;
   robots?: Metadata["robots"];
+  socialTitle?: string;
+  openGraphType?: "website" | "article";
+  publishedTime?: string;
+  modifiedTime?: string;
+  authors?: string[];
 }
 
 export function pageMetadata({
@@ -54,10 +59,16 @@ export function pageMetadata({
   absoluteTitle,
   canonical,
   robots,
+  socialTitle,
+  openGraphType = "website",
+  publishedTime,
+  modifiedTime,
+  authors,
 }: PageMetaInput): Metadata {
   const resolvedCanonical = canonical === undefined ? metaPath(path) : canonical;
   const trimmed = trimAtWordBoundary(description, maxDescription);
   const resolvedTitle = absoluteTitle ?? `${title} | ${BRAND_SUFFIX}`;
+  const social = socialTitle ?? resolvedTitle;
 
   return {
     title: absoluteTitle ? { absolute: absoluteTitle } : title,
@@ -65,20 +76,27 @@ export function pageMetadata({
     ...(robots ? { robots } : {}),
     alternates: { canonical: resolvedCanonical },
     openGraph: resolvedCanonical
-      ? {
-          type: "website",
+      ? ({
+          type: openGraphType,
           locale: SITE.locale,
           url: resolvedCanonical,
           siteName: SITE.name,
-          title: resolvedTitle,
+          title: social,
           description: trimmed,
           images: [{ ...image, alt: image.alt ?? DEFAULT_OG_IMAGE_ALT }],
-        }
+          ...(openGraphType === "article"
+            ? {
+                publishedTime,
+                modifiedTime,
+                authors,
+              }
+            : {}),
+        } as Metadata["openGraph"])
       : null,
     twitter: resolvedCanonical
       ? {
           card: "summary_large_image",
-          title: resolvedTitle,
+          title: social,
           description: trimmed,
           images: [image.url],
         }
@@ -130,4 +148,36 @@ export function propertyMetadata(property: Property): Metadata {
     image,
     maxDescription: 155,
   });
+}
+
+export function blogTitle(blog: BlogPost): string {
+  return trimAtWordBoundary(blog.seoTitle || blog.title, 68);
+}
+
+export function blogDescription(blog: BlogPost): string {
+  return trimAtWordBoundary(blog.metaDescription || blog.summary, 158);
+}
+
+export function blogMetadata(blog: BlogPost): Metadata {
+  const image: MetaImage = blog.coverImage?.url
+    ? { url: blog.coverImage.url, alt: blog.coverImage.alt || blog.title }
+    : { url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: DEFAULT_OG_IMAGE_ALT };
+
+  const metadata = pageMetadata({
+    title: blogTitle(blog),
+    description: blogDescription(blog),
+    path: `/blog/${blog.slug}`,
+    canonical: blog.canonicalUrl || `/blog/${blog.slug}`,
+    image,
+    socialTitle: blog.ogTitle || undefined,
+    openGraphType: "article",
+    publishedTime: blog.publishedAt,
+    modifiedTime: blog.updatedAt,
+    authors: [blog.author],
+  });
+
+  return {
+    ...metadata,
+    keywords: blog.tags.filter(Boolean),
+  };
 }

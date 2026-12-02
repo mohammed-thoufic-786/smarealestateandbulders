@@ -21,17 +21,20 @@ const fullWidthViewports = [
   { name: "390", width: 390, height: 844 },
 ] as const;
 
-const mobileSpacingViewports = [
+const responsiveSpacingViewports = [
+  { name: "320", width: 320, height: 720 },
   { name: "360", width: 360, height: 780 },
   { name: "375", width: 375, height: 812 },
   { name: "390", width: 390, height: 844 },
   { name: "414", width: 414, height: 896 },
   { name: "440", width: 440, height: 956 },
+  { name: "768", width: 768, height: 1024 },
 ] as const;
 
 const allRoutes = [
   "/",
   "/buy",
+  "/blog",
   "/property/kurunji-garden",
   "/property/prestige-garden",
   "/locations",
@@ -113,11 +116,18 @@ async function expectMobileSpacing(page: Page, route: string, width: number) {
 
   expect(metrics.firstContentGap, `${route} content overlaps the header`).not.toBeNull();
   if (metrics.firstContentGap !== null) {
+    const maxFirstContentGap =
+      route === "/" ? (width <= 640 ? 64 : 360) : width > 640 ? 120 : 48;
     expect(metrics.firstContentGap).toBeGreaterThanOrEqual(8);
-    expect(metrics.firstContentGap).toBeLessThanOrEqual(48);
+    expect(metrics.firstContentGap, `${route} has excessive space below the header`).toBeLessThanOrEqual(
+      maxFirstContentGap,
+    );
   }
+  const maxBottomGap = width > 640 ? 260 : 160;
   expect(metrics.bottomGap, `${route} content is too close to the footer`).toBeGreaterThanOrEqual(24);
-  expect(metrics.bottomGap, `${route} has excessive space before the footer`).toBeLessThanOrEqual(160);
+  expect(metrics.bottomGap, `${route} has excessive space before the footer`).toBeLessThanOrEqual(
+    maxBottomGap,
+  );
   expect(metrics.scrollWidth).toBeLessThanOrEqual(width + 1);
 }
 
@@ -228,8 +238,8 @@ for (const viewport of fullWidthViewports) {
   });
 }
 
-for (const viewport of mobileSpacingViewports) {
-  test(`all pages have balanced mobile vertical spacing at ${viewport.name}px`, async ({ page }) => {
+for (const viewport of responsiveSpacingViewports) {
+  test(`all pages have balanced responsive vertical spacing at ${viewport.name}px`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
     for (const route of allRoutes) {

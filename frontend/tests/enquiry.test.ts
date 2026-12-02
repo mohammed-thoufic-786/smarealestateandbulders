@@ -65,7 +65,7 @@ describe("property enquiry form", () => {
 
     expect(url.startsWith("https://wa.me/919150128777?text=")).toBe(true);
     const message = decodeURIComponent(url.split("?text=")[1]);
-    expect(message).toContain("Hello SMA Real Estates,");
+    expect(message).toContain("Hello SMA Real Estate & Builders,");
     expect(message).toContain("Name: Ravi Kumar");
     expect(message).toContain("Mobile: 9876543210");
     expect(message).toContain("Property: Kurunji Garden");

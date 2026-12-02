@@ -1,4 +1,14 @@
 import { Router } from "express";
+import {
+  archiveAdminBlog,
+  createAdminBlog,
+  deleteAdminBlog,
+  getAdminBlog,
+  listAdminBlogs,
+  publishAdminBlog,
+  unpublishAdminBlog,
+  updateAdminBlog,
+} from "../controllers/admin-blog.controller";
 import { getAdminDashboard } from "../controllers/admin-dashboard.controller";
 import {
   archiveAdminProperty,
@@ -39,6 +49,15 @@ adminRouter.get("/properties/:id", validateObjectId(), getAdminProperty);
 adminRouter.post("/properties", writeRoles, createAdminProperty);
 adminRouter.patch("/properties/:id", validateObjectId(), writeRoles, updateAdminProperty);
 adminRouter.delete("/properties/:id", validateObjectId(), writeRoles, archiveAdminProperty);
+
+adminRouter.get("/blog", listAdminBlogs);
+adminRouter.get("/blog/:id", validateObjectId(), getAdminBlog);
+adminRouter.post("/blog", writeRoles, createAdminBlog);
+adminRouter.patch("/blog/:id", validateObjectId(), writeRoles, updateAdminBlog);
+adminRouter.post("/blog/:id/publish", validateObjectId(), writeRoles, publishAdminBlog);
+adminRouter.post("/blog/:id/unpublish", validateObjectId(), writeRoles, unpublishAdminBlog);
+adminRouter.post("/blog/:id/archive", validateObjectId(), writeRoles, archiveAdminBlog);
+adminRouter.delete("/blog/:id", validateObjectId(), writeRoles, deleteAdminBlog);
 
 adminRouter.get("/leads", listAdminLeads);
 adminRouter.get("/leads/:id", validateObjectId(), getAdminLead);

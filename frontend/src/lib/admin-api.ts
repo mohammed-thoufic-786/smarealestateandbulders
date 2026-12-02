@@ -360,4 +360,53 @@ export const adminApi = {
       body: JSON.stringify({ publicId }),
     });
   },
+
+  async listBlogs(query: AdminQuery = {}): Promise<AdminListResult> {
+    const envelope = await requestEnvelope<{ items: AdminRecord[] }>(
+      `/admin/blog${buildQuery({ limit: 20, sortBy: "createdAt", sortOrder: "desc", ...query })}`,
+    );
+    return { items: envelope.data.items, pagination: envelope.pagination };
+  },
+
+  async getBlog(id: string): Promise<AdminRecord> {
+    return request<AdminRecord>(`/admin/blog/${encodeURIComponent(id)}`);
+  },
+
+  async createBlog(payload: AdminPayload): Promise<AdminRecord> {
+    return request<AdminRecord>("/admin/blog", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateBlog(id: string, payload: AdminPayload): Promise<AdminRecord> {
+    return request<AdminRecord>(`/admin/blog/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async publishBlog(id: string): Promise<AdminRecord> {
+    return request<AdminRecord>(`/admin/blog/${encodeURIComponent(id)}/publish`, {
+      method: "POST",
+    });
+  },
+
+  async unpublishBlog(id: string): Promise<AdminRecord> {
+    return request<AdminRecord>(`/admin/blog/${encodeURIComponent(id)}/unpublish`, {
+      method: "POST",
+    });
+  },
+
+  async archiveBlog(id: string): Promise<AdminRecord> {
+    return request<AdminRecord>(`/admin/blog/${encodeURIComponent(id)}/archive`, {
+      method: "POST",
+    });
+  },
+
+  async deleteBlog(id: string): Promise<AdminRecord> {
+    return request<AdminRecord>(`/admin/blog/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+  },
 };

@@ -35,35 +35,4 @@ export const FAQS = [
   },
 ];
 
-export const TESTIMONIALS: Testimonial[] = [
-  {
-    _id: "t1",
-    name: "Iyyanar Appan",
-    role: "Property buyer",
-    location: "Tamil Nadu",
-    quote:
-      "Naanga plot vaanganum nu search pannitu irundhom. SMA Real Estate team romba friendly-ah guide pannanga. Ella details-um clear-ah explain pannanga. Overall experience romba nalla irundhuchu. Thank you SMA team!",
-    rating: 5,
-    avatar: "/reviews/iyyanar-appan.jpeg",
-  },
-  {
-    _id: "t2",
-    name: "Vengatesh",
-    role: "Property buyer",
-    location: "Tamil Nadu",
-    quote:
-      "Starting la konjam doubts irundhuchu, but SMA team ellathayum patiently explain pannanga. Enga requirements-ku suitable-ah properties suggest pannanga. Response-um quick-ah irundhuchu. Good service!",
-    rating: 5,
-    avatar: "/reviews/vengatesh.jpeg",
-  },
-  {
-    _id: "t4",
-    name: "Saranraj",
-    role: "Land buyer",
-    location: "Vikravandi",
-    quote:
-      "SMA Real Estate & Builders team-oda experience nalla irundhuchu. Site details paakuradhula irundhu enquiry varaikkum proper-ah support pannanga. Friendly approach and professional service. Definitely worth contacting!",
-    rating: 4.5,
-    avatar: "/reviews/saranraj.jpeg",
-  },
-];
+export const TESTIMONIALS: Testimonial[] = [];

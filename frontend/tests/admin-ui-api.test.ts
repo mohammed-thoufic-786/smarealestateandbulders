@@ -128,6 +128,28 @@ describe("admin API client", () => {
     expect(url).toContain("status=NEW");
   });
 
+  it("requests paginated blog lists with the default page size", async () => {
+    vi.stubGlobal("document", { cookie: "" });
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({
+        success: true,
+        data: { items: [] },
+        pagination: { total: 0, page: 2, limit: 20, totalPages: 0 },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await adminApi.listBlogs({ page: 2, status: "PUBLISHED", frequency: "WEEKLY", q: "plot" });
+
+    const [url] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain("limit=20");
+    expect(url).toContain("page=2");
+    expect(url).toContain("status=PUBLISHED");
+    expect(url).toContain("frequency=WEEKLY");
+    expect(url).toContain("q=plot");
+    expect(url).not.toContain("limit=100");
+  });
+
   it("posts signed upload fields directly to Cloudinary", async () => {
     const signed: SignedUploadResponse = {
       signature: "signature",

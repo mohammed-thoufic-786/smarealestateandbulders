@@ -21,6 +21,18 @@ export const PROPERTY_STATUSES = [
 
 export const PUBLICATION_STATUSES = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
 
+export const BLOG_STATUSES = ["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"] as const;
+
+export const PUBLICATION_FREQUENCIES = ["DAILY", "WEEKLY", "MONTHLY", "CUSTOM"] as const;
+
+export const BLOG_LINK_STATUSES = [
+  "SUGGESTED",
+  "PLANNED",
+  "APPLIED",
+  "VERIFIED",
+  "SKIPPED",
+] as const;
+
 export const FACING_DIRECTIONS = [
   "NORTH",
   "SOUTH",
@@ -93,6 +105,7 @@ export const ACTIVITY_ACTIONS = [
 export const AUDIT_TARGET_TYPES = [
   "USER",
   "PROPERTY",
+  "BLOG",
   "ENQUIRY",
   "LEAD",
   "SITE_VISIT",
@@ -103,3 +116,9 @@ export const AUDIT_TARGET_TYPES = [
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];
 
 export type AuditTargetType = (typeof AUDIT_TARGET_TYPES)[number];
+
+export type BlogStatus = (typeof BLOG_STATUSES)[number];
+
+export type PublicationFrequency = (typeof PUBLICATION_FREQUENCIES)[number];
+
+export type BlogLinkStatus = (typeof BLOG_LINK_STATUSES)[number];

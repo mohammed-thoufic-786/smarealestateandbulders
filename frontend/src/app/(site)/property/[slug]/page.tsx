@@ -151,7 +151,7 @@ export default async function PropertyPage({
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex items-center gap-2 text-nav font-semibold text-gold hover:underline"
                 >
-                  <FileText className="h-4 w-4" /> View original brochure (PDF)
+                  <FileText className="h-4 w-4" /> Download brochure (PDF)
                 </a>
               )}
             </section>

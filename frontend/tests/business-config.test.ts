@@ -6,8 +6,14 @@ import {
   propertyWhatsappMessage,
   DEFAULT_WHATSAPP_MESSAGE,
 } from "@/lib/business-config";
+import { SITE } from "@/lib/site";
 
 describe("businessConfig", () => {
+  it("uses the official brand name", () => {
+    expect(SITE.name).toBe("SMA Real Estate & Builders");
+    expect(SITE.legalName).toBe("SMA Real Estate & Builders");
+  });
+
   it("uses the published WhatsApp number with India country code", () => {
     expect(businessConfig.whatsappNumber).toBe("919150128777");
   });

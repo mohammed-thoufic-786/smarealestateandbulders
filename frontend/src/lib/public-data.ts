@@ -1,4 +1,4 @@
-import type { Paginated, Property, PropertyQuery } from "@/lib/types";
+import type { BlogPost, BlogQuery, Paginated, Property, PropertyQuery } from "@/lib/types";
 
 const backendApiUrl = (
   process.env.NEXT_PUBLIC_API_BASE_URL ??
@@ -106,4 +106,45 @@ export async function fetchAllPublicProperties(): Promise<Property[] | null> {
     ),
   );
   return [first, ...rest].flatMap((result) => result?.items ?? []);
+}
+
+function blogQueryParams(query: BlogQuery): URLSearchParams {
+  const params = new URLSearchParams();
+  appendParam(params, "q", query.q);
+  appendParam(params, "category", query.category);
+  appendParam(params, "tag", query.tag);
+  appendParam(params, "page", query.page ?? 1);
+  appendParam(params, "limit", query.limit ?? 12);
+  return params;
+}
+
+export async function fetchPublicBlogs(
+  query: BlogQuery = {},
+): Promise<Paginated<BlogPost> | null> {
+  const params = blogQueryParams(query);
+  const payload = await publicFetch<{ items: BlogPost[] }>(`/blog?${params.toString()}`, ["blogs"]);
+  if (!payload || !Array.isArray(payload.data?.items)) return null;
+
+  const pagination = payload.pagination;
+  return {
+    items: payload.data.items,
+    total: pagination?.total ?? payload.data.items.length,
+    page: pagination?.page ?? Math.max(1, query.page ?? 1),
+    limit: pagination?.limit ?? Math.max(1, query.limit ?? 12),
+    pages: pagination?.totalPages ?? 1,
+  };
+}
+
+export async function fetchPublicBlog(slug: string): Promise<BlogPost | null> {
+  const payload = await publicFetch<BlogPost>(`/blog/${encodeURIComponent(slug)}`, [
+    "blogs",
+    `blog:${slug}`,
+  ]);
+  return payload?.data?.slug ? payload.data : null;
+}
+
+export async function fetchPublicBlogCategories(): Promise<string[]> {
+  const payload = await publicFetch<{ items: string[] }>("/blog/categories", ["blogs"]);
+  if (!payload || !Array.isArray(payload.data?.items)) return [];
+  return payload.data.items.filter((item): item is string => typeof item === "string");
 }

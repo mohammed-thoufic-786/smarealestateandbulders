@@ -234,18 +234,58 @@ export interface Testimonial {
   avatar?: string;
 }
 
+export type BlogLinkStatus = "SUGGESTED" | "PLANNED" | "APPLIED" | "VERIFIED" | "SKIPPED";
+
+export interface BlogInternalLink {
+  sourcePage?: string;
+  targetUrl: string;
+  anchorText: string;
+  reason?: string;
+  status: BlogLinkStatus;
+}
+
+export interface BlogExternalLink {
+  url: string;
+  siteName?: string;
+  anchorText: string;
+  purpose?: string;
+  trusted: boolean;
+  status: BlogLinkStatus;
+}
+
+export interface BlogCoverImage {
+  url: string;
+  alt: string;
+}
+
 export interface BlogPost {
-  _id: string;
+  id: string;
   title: string;
   slug: string;
-  excerpt: string;
+  summary: string;
   content: string;
-  category: string;
-  coverImage: string;
+  coverImage?: BlogCoverImage;
   author: string;
-  readMinutes: number;
-  publishedAt: string;
+  category: string;
   tags: string[];
+  seoTitle?: string;
+  metaDescription?: string;
+  canonicalUrl?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  publishedAt: string;
+  updatedAt: string;
+  readingMinutes: number;
+  internalLinks: BlogInternalLink[];
+  externalLinks: BlogExternalLink[];
+}
+
+export interface BlogQuery {
+  q?: string;
+  category?: string;
+  tag?: string;
+  page?: number;
+  limit?: number;
 }
 
 export interface Agent {

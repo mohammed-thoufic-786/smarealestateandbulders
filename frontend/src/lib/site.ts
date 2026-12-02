@@ -99,6 +99,7 @@ export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/buy", label: "Buy" },
   { href: "/locations", label: "Locations" },
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
@@ -107,6 +108,7 @@ export const FOOTER_LINKS = {
   explore: [
     { href: "/buy", label: "Buy Properties" },
     { href: "/locations", label: "Explore Locations" },
+    { href: "/blog", label: "Property Guides" },
   ],
   tools: [
     { href: "/faq", label: "Help & FAQ" },

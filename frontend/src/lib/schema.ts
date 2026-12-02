@@ -1,5 +1,6 @@
+import { blogCitationUrls } from "./blog";
 import { SERVICE_LOCATIONS } from "./data/locations";
-import type { Property } from "./types";
+import type { BlogPost, Property } from "./types";
 import { propertyDescription, propertyPlace } from "./seo";
 import { founder, SITE } from "./site";
 
@@ -112,5 +113,47 @@ export function propertyJsonLd(property: Property) {
           },
         }
       : {}),
+  };
+}
+
+export function blogPostingJsonLd(blog: BlogPost) {
+  const url = absolute(`/blog/${blog.slug}`);
+  const organizationId = `${SITE.url}#organization`;
+  const isHouseAuthor = !blog.author || blog.author === SITE.name || blog.author === SITE.legalName;
+  const author = isHouseAuthor
+    ? { "@type": "Organization", "@id": organizationId, name: SITE.name }
+    : { "@type": "Person", name: blog.author };
+  const citations = [...new Set(blogCitationUrls(blog))].map((value) =>
+    value.startsWith("/") ? absolute(value) : value,
+  );
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    headline: blog.title,
+    description: blog.metaDescription || blog.summary,
+    url,
+    image: blog.coverImage?.url ? [absolute(blog.coverImage.url)] : [absolute("/og-home.jpg")],
+    datePublished: blog.publishedAt,
+    dateModified: blog.updatedAt,
+    inLanguage: "en-IN",
+    articleSection: blog.category,
+    keywords: blog.tags.join(", "),
+    author,
+    publisher: {
+      "@type": "Organization",
+      "@id": organizationId,
+      name: SITE.name,
+      logo: {
+        "@type": "ImageObject",
+        url: absolute("/brand/sma-logo.png"),
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+    },
+    ...(citations.length ? { citation: citations } : {}),
   };
 }

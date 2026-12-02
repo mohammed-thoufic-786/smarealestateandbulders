@@ -12,7 +12,7 @@ export function ExploreByType() {
           title="Residential plots, villas, land & more"
           subtitle="Explore by property type"
           description="Browse the kinds of properties we handle, from villas and land to homes and commercial spaces."
-          action={{ href: "/buy", label: "View all properties" }}
+          action={{ href: "/buy", label: "View All Properties" }}
           inverted
         />
         <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
