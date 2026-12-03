@@ -55,7 +55,7 @@ export default function ContactPage() {
     url: `${SITE.url}/contact`,
     telephone: SITE.phone,
     email: SITE.email,
-    logo: `${SITE.url}/logo.png`,
+    logo: `${SITE.url}/brand/sma-logo.png`,
     image: `${SITE.url}/og-home.png`,
     address: { "@type": "PostalAddress", streetAddress: SITE.address.street, addressLocality: SITE.address.city, addressRegion: SITE.address.region, postalCode: SITE.address.postal, addressCountry: SITE.address.country },
     areaServed: SERVICE_AREAS.map((area) => ({ "@type": "City", name: area.name })),

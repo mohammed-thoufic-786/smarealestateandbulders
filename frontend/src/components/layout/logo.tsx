@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { site } from "@/lib/site";
+import { BRAND_NAME } from "@/lib/site";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -27,20 +27,51 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className, light = false }: { className?: string; light?: boolean }) {
+export function Logo({
+  className,
+  light = false,
+  priority = false,
+}: {
+  className?: string;
+  light?: boolean;
+  priority?: boolean;
+}) {
+  const [brandLead, ...brandRestWords] = BRAND_NAME.split(" ");
+  const brandRest = brandRestWords.join(" ");
+
   return (
-    <Link href="/" className={cn("group inline-flex min-w-0 items-center", className)} aria-label={site.name}>
+    <Link
+      href="/"
+      className={cn("group inline-flex min-w-0 items-center gap-2.5", className)}
+      aria-label={BRAND_NAME}
+    >
       <Image
-        src="/logo.png"
-        alt={site.name}
+        src="/brand/sma-logo.png"
+        alt={BRAND_NAME}
         width={1024}
         height={1024}
-        priority
-        className={cn(
-          "h-10 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-[1.02] sm:h-11 lg:h-10",
-          
-        )}
+        priority={priority}
+        sizes="48px"
+        className="h-9 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
       />
+      <span className="flex min-w-0 flex-col leading-none">
+        <span
+          className={cn(
+            "whitespace-nowrap font-display text-[15px] font-extrabold tracking-tight sm:text-base",
+            light ? "text-white" : "text-foreground",
+          )}
+        >
+          {brandLead}
+        </span>
+        <span
+          className={cn(
+            "mt-0.5 whitespace-nowrap text-[8px] font-semibold uppercase tracking-[0.12em] sm:text-[9.5px] sm:tracking-[0.16em]",
+            light ? "text-line" : "text-muted",
+          )}
+        >
+          {brandRest}
+        </span>
+      </span>
     </Link>
   );
 }

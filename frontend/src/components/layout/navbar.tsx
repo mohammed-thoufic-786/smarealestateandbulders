@@ -67,11 +67,11 @@ export function Navbar() {
         )}
       >
         <div className="container-x flex h-full items-center pl-8 sm:pl-[41px]">
-          <Logo className={BRAND_SIZE} />
+          <Logo priority className={BRAND_SIZE} />
 
           <nav
             aria-label="Primary"
-            className="hidden flex-1 items-center justify-center gap-5 md:flex lg:-translate-x-[27px] lg:gap-11"
+            className="hidden flex-1 items-center justify-center gap-5 xl:flex lg:-translate-x-[27px] lg:gap-11"
           >
             {NAV_LINKS.map((link) => (
               <Link
@@ -92,7 +92,7 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="ml-auto hidden shrink-0 items-center gap-5 md:flex lg:gap-[42px]">
+          <div className="ml-auto hidden shrink-0 items-center gap-5 xl:flex lg:gap-[42px]">
             <Link
               href="/contact"
               data-analytics-event="select_content"
@@ -116,7 +116,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-primary transition-colors hover:bg-primary/5 md:hidden"
+            className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-primary transition-colors hover:bg-primary/5 xl:hidden"
             aria-label="Open menu"
             aria-expanded={open}
           >
@@ -132,7 +132,7 @@ export function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[90] md:hidden"
+            className="fixed inset-0 z-[90] xl:hidden"
           >
             <div className="absolute inset-0 bg-primary-deep/50 backdrop-blur-sm" onClick={() => setOpen(false)} />
 
