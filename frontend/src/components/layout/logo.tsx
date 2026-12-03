@@ -38,26 +38,43 @@ export function Logo({
 }) {
   const [brandLead, ...brandRestWords] = BRAND_NAME.split(" ");
   const brandRest = brandRestWords.join(" ");
+  // Nav/menu (cream bg): transparent trimmed logo. Footer (dark bg): original logo in light chip.
+  const navLogo = "/brand/sma-logo-nav.png";
+  const footerLogo = "/brand/sma-logo.png";
 
   return (
     <Link
       href="/"
-      className={cn("group inline-flex min-w-0 items-center gap-2.5", className)}
+      className={cn("group inline-flex min-w-0 items-center gap-3", className)}
       aria-label={BRAND_NAME}
     >
-      <Image
-        src="/brand/sma-logo.png"
-        alt={BRAND_NAME}
-        width={1024}
-        height={1024}
-        priority={priority}
-        sizes="48px"
-        className="h-9 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
-      />
+      {light ? (
+        <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-cream/95 p-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]">
+          <Image
+            src={footerLogo}
+            alt={BRAND_NAME}
+            width={1024}
+            height={1024}
+            priority={priority}
+            sizes="48px"
+            className="h-9 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-10"
+          />
+        </span>
+      ) : (
+        <Image
+          src={navLogo}
+          alt={BRAND_NAME}
+          width={1024}
+          height={881}
+          priority={priority}
+          sizes="(min-width: 1024px) 70px, (min-width: 640px) 65px, 56px"
+          className="h-12 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-14 lg:h-[60px]"
+        />
+      )}
       <span className="flex min-w-0 flex-col leading-none">
         <span
           className={cn(
-            "whitespace-nowrap font-display text-[15px] font-extrabold tracking-tight sm:text-base",
+            "whitespace-nowrap font-display text-[20px] font-extrabold tracking-tight sm:text-[22px] lg:text-[24px]",
             light ? "text-white" : "text-foreground",
           )}
         >
@@ -65,7 +82,7 @@ export function Logo({
         </span>
         <span
           className={cn(
-            "mt-0.5 whitespace-nowrap text-[8px] font-semibold uppercase tracking-[0.12em] sm:text-[9.5px] sm:tracking-[0.16em]",
+            "mt-1 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.14em] sm:text-[11px] sm:tracking-[0.16em] lg:text-[13px] lg:tracking-[0.18em]",
             light ? "text-line" : "text-muted",
           )}
         >

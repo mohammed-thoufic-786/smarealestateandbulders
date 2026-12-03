@@ -12,8 +12,7 @@ import { cn } from "@/lib/utils";
 
 const NAVBAR_BG = "bg-background";
 const NAVBAR_BORDER = "border-line";
-const BRAND_SIZE =
-  "shrink-0 [&_img]:h-[47px] md:[&_img]:h-9 lg:[&_img]:h-9 xl:[&_img]:h-[44px]";
+const BRAND_SIZE = "shrink-0";
 
 export function Navbar() {
   const pathname = usePathname();
