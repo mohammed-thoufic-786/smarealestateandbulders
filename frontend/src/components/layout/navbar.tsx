@@ -59,7 +59,7 @@ export function Navbar() {
       <header
         data-testid="site-header"
         className={cn(
-          "fixed inset-x-0 top-0 z-50 h-20 border-b sm:h-[88px] lg:h-[76px]",
+          "fixed inset-x-0 top-0 z-50 h-20 border-b sm:h-[88px] lg:h-[88px] xl:h-[88px]",
           NAVBAR_BG,
           NAVBAR_BORDER,
           scrolled && "shadow-[0_8px_24px_rgba(11,45,32,0.08)]",
@@ -70,7 +70,7 @@ export function Navbar() {
 
           <nav
             aria-label="Primary"
-            className="hidden flex-1 items-center justify-center gap-5 xl:flex lg:-translate-x-[27px] lg:gap-11"
+            className="hidden flex-1 items-center justify-center gap-5 md:flex lg:-translate-x-[27px] lg:gap-11"
           >
             {NAV_LINKS.map((link) => (
               <Link
@@ -91,7 +91,7 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="ml-auto hidden shrink-0 items-center gap-5 xl:flex lg:gap-[42px]">
+          <div className="ml-auto hidden shrink-0 items-center gap-5 md:flex lg:gap-[42px]">
             <Link
               href="/contact"
               data-analytics-event="select_content"
@@ -115,7 +115,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-primary transition-colors hover:bg-primary/5 xl:hidden"
+            className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-primary transition-colors hover:bg-primary/5 md:hidden"
             aria-label="Open menu"
             aria-expanded={open}
           >

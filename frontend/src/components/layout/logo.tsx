@@ -48,7 +48,7 @@ export function Logo({
     <Link
       href="/"
       className={cn("group inline-flex min-w-0 items-center gap-2.5", className)}
-      aria-label={BRAND_NAME}
+      aria-label={BRAND_NAME.replace(/\bREALESTATE\b/, "Real Estate")}
     >
       {light ? (
         <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-cream/95 p-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]">

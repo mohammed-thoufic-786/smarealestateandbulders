@@ -5,9 +5,9 @@ import { LazyContactMap } from "@/components/contact/lazy-contact-map";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/layout/page-header";
 import { Accordion } from "@/components/ui/accordion";
-import { buttonVariants } from "@/components/ui/button";
 import { formatAddress, SITE } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
+import { ContactForm } from "./contact-form";
 
 export function generateMetadata(): Metadata {
   return pageMetadata({
@@ -93,14 +93,12 @@ export default function ContactPage() {
             </div>
             <LazyContactMap src={`https://www.google.com/maps?q=${mapQuery}&z=14&output=embed`} title={`${SITE.name} office location`} />
           </div>
-          <div className="rounded-2xl border border-gold/25 bg-surface p-6 sm:p-8">
-            <h2 className="font-display text-subheading font-semibold text-foreground">Send an enquiry</h2>
-            <p className="mt-2 text-body text-muted">Tell us what you are looking for and we will get back to you with suitable property options and guidance.</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg" })}><MessageCircle className="h-4 w-4" /> WhatsApp us</a>
-              <a href={`tel:${SITE.phone}`} className={buttonVariants({ variant: "outline", size: "lg" })}><Phone className="h-4 w-4" /> Call now</a>
+          <div className="min-w-0">
+            <ContactForm />
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" data-analytics-location="contact_page" className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-5 py-2.5 text-nav font-semibold text-foreground transition-colors hover:border-gold hover:text-gold"><MessageCircle className="h-4 w-4" /> WhatsApp us</a>
+              <a href={`tel:${SITE.phone}`} data-analytics-location="contact_page" className="inline-flex items-center gap-2 rounded-full border border-gold/40 px-5 py-2.5 text-nav font-semibold text-foreground transition-colors hover:border-gold hover:text-gold"><Phone className="h-4 w-4" /> Call now</a>
             </div>
-            <p className="mt-4 text-sm text-muted">Prefer email? Write to <a href={`mailto:${SITE.email}`} className="text-gold-600 underline-offset-4 hover:underline">{SITE.email}</a>.</p>
           </div>
         </div>
 
