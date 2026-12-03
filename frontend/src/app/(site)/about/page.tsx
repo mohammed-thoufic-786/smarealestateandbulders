@@ -20,7 +20,7 @@ export function generateMetadata(): Metadata {
 
 const VALUES = [
   { icon: Compass, title: "Clarity over noise", body: "Every page is designed to help you to understand and decide." },
-  { icon: Sparkles, title: "On the ground", body: "Local property knowledge across Tamil Nadu â€” guidance you can act on." },
+  { icon: Sparkles, title: "On the ground", body: "Local property knowledge across Tamil Nadu - guidance you can act on." },
 ];
 
 export default async function AboutPage() {

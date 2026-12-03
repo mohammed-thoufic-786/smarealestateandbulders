@@ -107,7 +107,7 @@ describe("blog metadata", () => {
     };
 
     expect(metadata.alternates).toEqual({
-      canonical: "/blog/verify-plots-before-buying",
+      canonical: `${SITE.url}/blog/verify-plots-before-buying`,
     });
     expect(metadata.title).toBe("Plot verification checklist");
     expect(metadata.keywords).toEqual(["plots", "documents"]);
@@ -116,7 +116,7 @@ describe("blog metadata", () => {
     });
     expect(openGraph).toMatchObject({
       type: "article",
-      url: "/blog/verify-plots-before-buying",
+      url: `${SITE.url}/blog/verify-plots-before-buying`,
       publishedTime: "2026-01-10T00:00:00.000Z",
       modifiedTime: "2026-01-12T00:00:00.000Z",
       authors: [SITE.name],

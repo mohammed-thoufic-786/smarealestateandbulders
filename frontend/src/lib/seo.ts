@@ -42,6 +42,12 @@ export function metaPath(path: string): string {
   return value === "/" ? "/" : value.replace(/\/+$/, "");
 }
 
+export function absoluteUrl(pathOrUrl: string): string {
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  const path = metaPath(pathOrUrl);
+  return path === "/" ? SITE.url : `${SITE.url}${path}`;
+}
+
 export interface PageMetaInput {
   title: string;
   description: string;
@@ -73,7 +79,8 @@ export function pageMetadata({
   modifiedTime,
   authors,
 }: PageMetaInput): Metadata {
-  const resolvedCanonical = canonical === undefined ? metaPath(path) : canonical;
+  const resolvedCanonical =
+    canonical === undefined ? absoluteUrl(path) : canonical === null ? null : absoluteUrl(canonical);
   const trimmed = trimAtWordBoundary(description, maxDescription);
   const resolvedTitle = absoluteTitle ?? buildTitle(title);
   const social = socialTitle ?? resolvedTitle;
@@ -118,16 +125,41 @@ export function propertyPlace(property: Property): { locality: string; district:
   return { locality, district };
 }
 
+const EXACT_PROPERTY_TITLE_PART: Record<string, string> = {
+  "kurunji-garden": "Kurunji Garden, Narasinganur",
+  "prestige-garden": "Prestige Garden, Karipatti",
+  "kmb-garden": "K.M.B Garden, Omalur",
+  "sma-garden": "S.M.A Garden, Orathur",
+};
+
+function humanizeSlug(slug: string): string {
+  return slug
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function stripMojibake(value: string): string {
+  return value
+    .replace(/[\u00C2\u00C3\u00E2][\u20AC\u201A\u201E\u2026\u2122\u017E\u0178\u0153\u02DC\u2020\u2021\u2030\u0160\u2039\u0152\u017D\u2018\u2019\u201C\u201D\u2022\u2013\u2014][^\s\w]*/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function propertyDisplayTitle(property: Property): string {
+  const exact = EXACT_PROPERTY_TITLE_PART[property.slug];
+  if (exact) return exact.split(",")[0].trim();
+  const raw = stripMojibake(property.title ?? "").replace(/\s+/g, " ").trim();
+  if (raw && !/^[-a-z0-9_]+$/.test(raw)) return raw;
+  if (raw && raw.includes(" ")) return raw;
+  return humanizeSlug(property.slug || raw || "Property");
+}
+
 export function propertyTitlePart(property: Property): string {
-  const exact: Record<string, string> = {
-    "kurunji-garden": "Kurunji Garden â€“ Narasinganur",
-    "prestige-garden": "Prestige Garden â€“ Karipatti",
-    "kmb-garden": "K.M.B Garden Plots, Omalur",
-    "sma-garden": "S.M.A Garden Plots, Orathur",
-  };
-  if (exact[property.slug]) return exact[property.slug];
+  if (EXACT_PROPERTY_TITLE_PART[property.slug]) return EXACT_PROPERTY_TITLE_PART[property.slug];
   const { locality } = propertyPlace(property);
-  const raw = `${property.title} – ${locality}`;
+  const raw = `${propertyDisplayTitle(property)}, ${locality}`;
   return trimAtWordBoundary(raw, MAX_PAGE_PART);
 }
 
@@ -138,8 +170,9 @@ export function propertyTitle(property: Property): string {
 export function propertyDescription(property: Property): string {
   const { locality, district } = propertyPlace(property);
   const approval = propertySeoApproval(property);
+  const name = propertyDisplayTitle(property);
   return trimAtWordBoundary(
-    `${property.title} in ${locality}, ${district} by ${BRAND_NAME}. ${approval}. View layout plan, brochure and enquire on WhatsApp.`,
+    `${name} in ${locality}, ${district} by ${BRAND_NAME}. ${approval}. View layout plan, brochure and enquire on WhatsApp.`,
     155,
   );
 }
@@ -170,13 +203,15 @@ export function blogTitlePart(blog: BlogPost): string {
 }
 
 export function blogTitle(blog: BlogPost): string {
-  return buildTitle(blogTitlePart(blog));
+  return blog.seoTitle || blog.title;
 }
 
 export function blogDescription(blog: BlogPost): string {
-  const base = blog.metaDescription || blog.summary;
-  const withBrand = base.includes(BRAND_NAME) ? base : `${base} Read more from ${BRAND_NAME}.`;
-  return trimAtWordBoundary(withBrand, 158);
+  const meta = blog.metaDescription?.replace(/\s+/g, " ").trim();
+  if (meta) return trimAtWordBoundary(meta, 158);
+  const summary = blog.summary?.replace(/\s+/g, " ").trim();
+  if (summary) return trimAtWordBoundary(summary, 158);
+  return trimAtWordBoundary(`Read property guides and updates from ${BRAND_NAME}.`, 158);
 }
 
 export function blogMetadata(blog: BlogPost): Metadata {

@@ -14,6 +14,7 @@ export function generateMetadata(): Metadata {
     title: "Contact Us | Villupuram",
     description: `Contact SMA REALESTATE AND BUILDERS in Villupuram, Tamil Nadu. Call ${SITE.displayPhone}, WhatsApp us, or email ${SITE.email} for property guidance.`,
     path: "/contact",
+    robots: { index: true, follow: true },
   });
 }
 

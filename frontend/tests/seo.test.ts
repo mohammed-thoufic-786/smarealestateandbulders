@@ -8,7 +8,7 @@ import { SERVICE_LOCATIONS } from "@/lib/data/locations";
 import { PROPERTY_TYPE_PAGES } from "@/lib/data/property-types";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/schema";
 import { propertyDtcpLine, propertyMetaImageAlt } from "@/lib/property-approval";
-import { pageMetadata, propertyDescription } from "@/lib/seo";
+import { pageMetadata, propertyDescription, propertyTitle } from "@/lib/seo";
 import type { Property } from "@/lib/types";
 
 const BASE_URL = "https://www.smarealestates.com";
@@ -227,9 +227,9 @@ describe("page metadata", () => {
       path: "/contact",
     });
 
-    expect(metadata.alternates).toEqual({ canonical: "/contact" });
+    expect(metadata.alternates).toEqual({ canonical: `${BASE_URL}/contact` });
     expect(metadata.openGraph).toMatchObject({
-      url: "/contact",
+      url: `${BASE_URL}/contact`,
       title: "Contact Us | SMA REALESTATE AND BUILDERS",
     });
     expect(metadata.twitter).toMatchObject({ title: "Contact Us | SMA REALESTATE AND BUILDERS" });
@@ -265,7 +265,10 @@ describe("public SEO landing page metadata", () => {
 
     expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(metadata.alternates).toEqual({ canonical: `${BASE_URL}/locations/ulundurpet` });
-    expect(titleText(metadata.title)).toBe("Property in Ulundurpet | SMA REALESTATE AND BUILDERS");
+    expect(titleText(metadata.title)).toBe("Property in Ulundurpet");
+    expect(metadata.openGraph).toMatchObject({
+      title: "Property in Ulundurpet | SMA REALESTATE AND BUILDERS",
+    });
     expect(String(metadata.description)).toContain("Ulundurpet");
   });
 
@@ -344,12 +347,18 @@ describe("property approval SEO", () => {
   });
 
   it("does not claim approval when no DTCP number is recorded", () => {
-    const description = propertyDescription(
-      approvalProperty({ dtcpNumber: undefined, approvalNotes: "DTCP approved in the brochure." }),
-    );
+    const property = approvalProperty({
+      title: "Kurunji Garden",
+      dtcpNumber: undefined,
+      approvalNotes: "DTCP approved in the brochure.",
+    });
+    const description = propertyDescription(property);
+    const title = propertyTitle(property);
 
-    expect(description).toContain(": Plots in");
-    expect(description).not.toContain("DTCP");
+    expect(title).not.toMatch(/DTCP/i);
+    expect(description).toContain("Kurunji Garden in Villupuram");
+    expect(description).not.toMatch(/DTCP[- ]?approved/i);
+    expect(description).not.toMatch(/\bDTCP\b/i);
   });
 });
 
