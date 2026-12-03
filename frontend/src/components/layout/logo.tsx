@@ -36,16 +36,18 @@ export function Logo({
   light?: boolean;
   priority?: boolean;
 }) {
-  const [brandLead, ...brandRestWords] = BRAND_NAME.split(" ");
-  const brandRest = brandRestWords.join(" ");
-  // Nav/menu (cream bg): transparent trimmed logo. Footer (dark bg): original logo in light chip.
+  const brandWords = BRAND_NAME.split(/\s+/).filter(Boolean);
+  const brandLine1 = brandWords.slice(0, 2).join(" ");
+  const brandLine2 = brandWords.slice(2).join(" ");
+
+  // Nav/menu: transparent trimmed logo (no white box on cream). Footer: original logo in light chip on dark bg.
   const navLogo = "/brand/sma-logo-nav.png";
   const footerLogo = "/brand/sma-logo.png";
 
   return (
     <Link
       href="/"
-      className={cn("group inline-flex min-w-0 items-center gap-3", className)}
+      className={cn("group inline-flex min-w-0 items-center gap-2.5", className)}
       aria-label={BRAND_NAME}
     >
       {light ? (
@@ -67,26 +69,30 @@ export function Logo({
           width={1024}
           height={881}
           priority={priority}
-          sizes="(min-width: 1024px) 70px, (min-width: 640px) 65px, 56px"
-          className="h-12 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-14 lg:h-[60px]"
+          sizes="(min-width: 1280px) 56px, (min-width: 1024px) 48px, (min-width: 768px) 42px, 46px"
+          className="h-10 w-auto shrink-0 object-contain mix-blend-darken transition-transform duration-300 group-hover:scale-105 md:h-9 lg:h-10 xl:h-[52px]"
         />
       )}
       <span className="flex min-w-0 flex-col leading-none">
         <span
           className={cn(
-            "whitespace-nowrap font-display text-[20px] font-extrabold tracking-tight sm:text-[22px] lg:text-[24px]",
-            light ? "text-white" : "text-foreground",
+            "whitespace-nowrap font-display font-extrabold tracking-tight",
+            light
+              ? "text-nav text-white"
+              : "text-[17px]/[1.4] text-foreground sm:text-[20px]/[1.4] md:text-nav xl:text-[22px]/[1.4]",
           )}
         >
-          {brandLead}
+          {brandLine1}
         </span>
         <span
           className={cn(
-            "mt-1 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.14em] sm:text-[11px] sm:tracking-[0.16em] lg:text-[13px] lg:tracking-[0.18em]",
-            light ? "text-line" : "text-muted",
+            "mt-1 whitespace-nowrap font-semibold uppercase",
+            light
+              ? "text-eyebrow tracking-[0.24em] text-line"
+              : "text-[11px]/[1.5] tracking-[0.16em] text-muted sm:text-[13px]/[1.5] sm:tracking-[0.24em] md:text-eyebrow md:tracking-[0.24em] xl:text-[18.5px]/[1.5]",
           )}
         >
-          {brandRest}
+          {brandLine2}
         </span>
       </span>
     </Link>
