@@ -15,6 +15,7 @@ export interface ListingViewProps {
   basePath: string;
   searchParams: RawSearchParams;
   preset?: Partial<PropertyQuery>;
+  mobileEqualActions?: boolean;
 }
 
 function BuyEmptyState() {
@@ -44,6 +45,7 @@ export async function ListingView({
   basePath,
   searchParams,
   preset = {},
+  mobileEqualActions = false,
 }: ListingViewProps) {
   const query: PropertyQuery = { ...parseSearchParams(searchParams), ...preset };
   const view = searchParams.view === "list" ? "list" : "grid";
@@ -80,6 +82,7 @@ export async function ListingView({
                     variant={view}
                     priceClassName="text-[13px]"
                     headingLevel={2}
+                    mobileEqualActions={mobileEqualActions}
                   />
                 ))}
               </div>

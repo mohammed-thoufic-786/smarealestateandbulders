@@ -33,6 +33,7 @@ export default async function BuyPage({
           basePath="/buy"
           searchParams={sp}
           preset={{ listingType: "buy" }}
+          mobileEqualActions
         />
       </div>
     </div>

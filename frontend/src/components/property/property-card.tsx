@@ -19,6 +19,7 @@ export function PropertyCard({
   showLocation = true,
   showDtcpNumber = true,
   compactTypography = false,
+  mobileEqualActions = false,
   className,
   priceClassName,
   priceLabel = "Price on request",
@@ -30,6 +31,7 @@ export function PropertyCard({
   showLocation?: boolean;
   showDtcpNumber?: boolean;
   compactTypography?: boolean;
+  mobileEqualActions?: boolean;
   className?: string;
   priceClassName?: string;
   priceLabel?: string;
@@ -133,7 +135,14 @@ export function PropertyCard({
           {priceText}
         </p>
 
-        <div className="mt-auto flex flex-wrap gap-2 pt-5">
+        <div
+          className={cn(
+            "mt-auto pt-5",
+            mobileEqualActions
+              ? "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-2"
+              : "flex flex-wrap gap-2",
+          )}
+        >
           <Link
             href={`/property/${property.slug}`}
             data-analytics-event="select_content"
@@ -141,8 +150,16 @@ export function PropertyCard({
             data-analytics-content-name={property.title}
             data-analytics-location="property_card"
             className={cn(
-              "inline-flex items-center justify-center rounded-full border border-line px-4 py-2.5 text-foreground transition-colors hover:border-gold hover:bg-gold hover:text-foreground",
-              compactTypography ? "text-[12px] font-medium" : "text-nav font-semibold",
+              "inline-flex items-center justify-center rounded-full border border-line text-foreground transition-colors hover:border-gold hover:bg-gold hover:text-foreground",
+              mobileEqualActions
+                ? cn(
+                    "h-10 w-full px-2 text-sm font-semibold whitespace-nowrap sm:h-auto sm:w-auto sm:px-4 sm:py-2.5",
+                    compactTypography ? "sm:text-[12px] sm:font-medium" : "sm:text-nav sm:font-semibold",
+                  )
+                : cn(
+                    "px-4 py-2.5",
+                    compactTypography ? "text-[12px] font-medium" : "text-nav font-semibold",
+                  ),
             )}
           >
             View details
@@ -154,7 +171,14 @@ export function PropertyCard({
             analyticsLocation="property_card"
             triggerVariant="primary"
             triggerSize="sm"
-            triggerClassName={compactTypography ? "text-[12px] font-medium" : undefined}
+            triggerClassName={cn(
+              !mobileEqualActions && compactTypography ? "text-[12px] font-medium" : undefined,
+              mobileEqualActions &&
+                cn(
+                  "h-10 w-full px-2 text-sm font-semibold whitespace-nowrap sm:h-9 sm:w-auto sm:px-4",
+                  compactTypography ? "sm:text-[12px] sm:font-medium" : "sm:text-nav sm:font-semibold",
+                ),
+            )}
           />
         </div>
       </div>
