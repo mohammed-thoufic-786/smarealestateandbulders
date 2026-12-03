@@ -262,7 +262,7 @@ function toPublicProperty(value: JsonRecord) {
     documents,
     approvalNotes: text(record.approvalNotes) || undefined,
     dtcpNumber: text(record.dtcpNumber) || undefined,
-    owner: { _id: "sma", name: "SMA Real Estate & Builders" },
+    owner: { _id: "sma", name: "SMA REALESTATE AND BUILDERS" },
     approvalStatus,
     availabilityStatus: BACKEND_STATUS_TO_FRONTEND[text(record.propertyStatus, "AVAILABLE")] ?? "available",
     verified: record.verified === true,

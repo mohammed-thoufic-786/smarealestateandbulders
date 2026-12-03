@@ -98,7 +98,7 @@ export function PropertyCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-eyebrow font-semibold uppercase tracking-[0.16em] text-muted">
-              SMA Real Estate &amp; Builders
+              SMA REALESTATE AND BUILDERS
             </p>
             <Heading className="mt-1.5 font-display text-property font-semibold leading-snug text-foreground">
               <Link href={`/property/${property.slug}`} className="hover:text-gold">

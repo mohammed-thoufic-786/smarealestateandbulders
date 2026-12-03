@@ -194,6 +194,7 @@ export default async function PropertyPage({
           </div>
 
           <div className="lg:pt-0">
+            <div className="mb-4"><Link href="/contact" className="text-sm font-semibold text-gold-600 underline-offset-4 hover:underline">Contact us</Link></div>
             <EnquiryPanel property={summary} />
           </div>
         </div>

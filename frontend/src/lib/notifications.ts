@@ -14,7 +14,7 @@ import { businessConfig } from "./business-config";
 
 export type NotificationChannel = "email" | "whatsapp";
 
-const BRAND = "SMA Real Estate & Builders";
+const BRAND = "SMA REALESTATE AND BUILDERS";
 
 export interface NotifyInput {
   email?: string | null;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HOME_DESCRIPTION, HOME_TITLE, pageMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { Hero } from "@/components/home/hero";
 import { Founder } from "@/components/home/founder";
 import { SuccessInNumbers } from "@/components/home/success-in-numbers";
@@ -16,9 +16,9 @@ import styles from "./home.module.css";
 
 export function generateMetadata(): Metadata {
   return pageMetadata({
-    title: HOME_TITLE,
-    absoluteTitle: HOME_TITLE,
-    description: HOME_DESCRIPTION,
+    title: "Plots in Villupuram & Salem",
+    description:
+      "Explore official plots and property enquiries in Villupuram, Salem and Tamil Nadu with SMA REALESTATE AND BUILDERS. Call our team for clear guidance.",
     path: "/",
   });
 }

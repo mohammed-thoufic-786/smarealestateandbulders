@@ -12,10 +12,10 @@ export function Hero() {
   const reduceMotion = Boolean(useReducedMotion());
 
   return (
-    <section className={styles.hero} aria-label="SMA Real Estate & Builders">
+    <section className={styles.hero} aria-label="SMA REALESTATE AND BUILDERS">
       <SmartImage
         src="/home/sma-hero-background.webp"
-        alt="SMA Real Estate & Builders homes and plotted developments in Tamil Nadu"
+        alt="SMA REALESTATE AND BUILDERS homes and plotted developments in Tamil Nadu"
         fill
         priority
         sizes="100vw"

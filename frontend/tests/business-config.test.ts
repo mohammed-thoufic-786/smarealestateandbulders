@@ -10,8 +10,8 @@ import { SITE } from "@/lib/site";
 
 describe("businessConfig", () => {
   it("uses the official brand name", () => {
-    expect(SITE.name).toBe("SMA Real Estate & Builders");
-    expect(SITE.legalName).toBe("SMA Real Estate & Builders");
+    expect(SITE.name).toBe("SMA REALESTATE AND BUILDERS");
+    expect(SITE.legalName).toBe("SMA REALESTATE AND BUILDERS");
   });
 
   it("uses the published WhatsApp number with India country code", () => {
@@ -35,13 +35,13 @@ describe("whatsappLink", () => {
 describe("propertyWhatsappMessage", () => {
   it("uses the exact Kurinji Garden message", () => {
     expect(propertyWhatsappMessage("KURUNJI GARDEN", "kurunji-garden")).toBe(
-      "Hello SMA Real Estate & Builders, I am interested in Kurinji Garden. I would like to know more about the property, pricing, location and availability. Please share the details.",
+      "Hello SMA REALESTATE AND BUILDERS, I am interested in Kurinji Garden. I would like to know more about the property, pricing, location and availability. Please share the details.",
     );
   });
 
   it("uses the exact message for other properties", () => {
     expect(propertyWhatsappMessage("K.M.B GARDEN", "kmb-garden")).toBe(
-      "Hello SMA Real Estate & Builders, I am interested in K.M.B GARDEN. I would like to know more about this property. Please share the details.",
+      "Hello SMA REALESTATE AND BUILDERS, I am interested in K.M.B GARDEN. I would like to know more about this property. Please share the details.",
     );
   });
 });
@@ -57,7 +57,7 @@ describe("contactWhatsappMessage", () => {
       }),
     ).toBe(
       [
-        "Hello SMA Real Estate & Builders,",
+        "Hello SMA REALESTATE AND BUILDERS,",
         "",
         "I would like to make an enquiry.",
         "",

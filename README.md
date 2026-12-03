@@ -1,6 +1,6 @@
-# SMA Real Estate & Builders — Real Estate Platform for Tamil Nadu
+# SMA REALESTATE AND BUILDERS — Real Estate Platform for Tamil Nadu
 
-A public real-estate website for SMA Real Estate & Builders. The repository is split into two independent applications:
+A public real-estate website for SMA REALESTATE AND BUILDERS. The repository is split into two independent applications:
 
 - `frontend/` — Next.js 16 App Router, React 19, TypeScript, Tailwind CSS, Vitest, Playwright.
 - `backend/` — Express + TypeScript API backed by MongoDB, with admin/session/auth APIs and Cloudinary uploads.

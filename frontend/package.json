@@ -2,7 +2,7 @@
   "name": "sma-real-estate",
   "version": "1.0.0",
   "private": true,
-  "description": "SMA Real Estate & Builders — real estate platform for Tamil Nadu, India.",
+  "description": "SMA REALESTATE AND BUILDERS â€” real estate platform for Tamil Nadu, India.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

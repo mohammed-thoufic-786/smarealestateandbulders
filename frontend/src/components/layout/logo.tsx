@@ -29,33 +29,18 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className, light = false }: { className?: string; light?: boolean }) {
   return (
-    <Link href="/" className={cn("group inline-flex min-w-0 items-center gap-2.5", className)} aria-label={site.name}>
+    <Link href="/" className={cn("group inline-flex min-w-0 items-center", className)} aria-label={site.name}>
       <Image
-        src="/brand/sma-logo.png"
-        alt=""
+        src="/logo.png"
+        alt={site.name}
         width={1024}
         height={1024}
         priority
-        className="h-9 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 lg:h-10"
+        className={cn(
+          "h-10 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-[1.02] sm:h-11 lg:h-10",
+          
+        )}
       />
-      <span className="flex flex-col leading-none">
-        <span
-          className={cn(
-            "whitespace-nowrap font-display text-nav font-extrabold tracking-tight",
-            light ? "text-white" : "text-foreground",
-          )}
-        >
-          SMA Real Estate
-        </span>
-        <span
-          className={cn(
-            "mt-1 whitespace-nowrap text-eyebrow font-semibold uppercase tracking-[0.24em]",
-            light ? "text-line" : "text-muted",
-          )}
-        >
-          &amp; Builders
-        </span>
-      </span>
     </Link>
   );
 }

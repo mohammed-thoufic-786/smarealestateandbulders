@@ -7,7 +7,7 @@ const base = {
     "A practical checklist for checking approvals, layout plans and documents before paying a plot advance.",
   content:
     "## Check the approvals\n\nAsk for the DTCP approval number and verify it against the layout plan before paying any advance.",
-  author: "SMA Real Estate & Builders",
+  author: "SMA REALESTATE AND BUILDERS",
   category: "Buying guides",
   focusKeyword: "plot verification",
   status: "DRAFT",

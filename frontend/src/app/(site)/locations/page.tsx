@@ -10,9 +10,8 @@ import { pageMetadata } from "@/lib/seo";
 
 export function generateMetadata(): Metadata {
   return pageMetadata({
-    title: "Locations We Serve in Tamil Nadu",
-    description:
-      "Explore SMA service locations across Salem, Kallakurichi, Villupuram, Chengalpattu, Kanchipuram and Tiruvannamalai districts. View official plots and enquiry options.",
+    title: "Locations We Serve",
+    description: "SMA REALESTATE AND BUILDERS serves Villupuram, Salem, Vandavasi, Kanchipuram, Madurantakam, Melmaruvathur, Acharapakam, Ulundurpet and Vikravandi.",
     path: "/locations",
   });
 }

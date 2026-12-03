@@ -58,7 +58,7 @@ const INTERNAL_SUGGESTIONS = [
   { targetUrl: "/property/prestige-garden", anchorText: "Prestige Garden", reason: "Official plotted development in Karipatti." },
   { targetUrl: "/locations/villupuram", anchorText: "Property in Villupuram", reason: "Location landing page for Villupuram." },
   { targetUrl: "/locations/salem", anchorText: "Property in Salem", reason: "Location landing page for Salem." },
-  { targetUrl: "/about", anchorText: "About SMA Real Estate & Builders", reason: "Company background and approach." },
+  { targetUrl: "/about", anchorText: "About SMA REALESTATE AND BUILDERS", reason: "Company background and approach." },
   { targetUrl: "/contact", anchorText: "Contact the team", reason: "Direct contact page." },
   { targetUrl: "/faq", anchorText: "Property buying FAQs", reason: "Answers common buying questions." },
 ];

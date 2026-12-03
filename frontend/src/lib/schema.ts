@@ -17,8 +17,8 @@ export function siteJsonLd() {
     "@id": organizationId,
     name: SITE.name,
     url: SITE.url,
-    logo: absolute("/brand/sma-logo.png"),
-    image: absolute("/brand/sma-logo.png"),
+    logo: absolute("/logo.png"),
+    image: absolute("/og-home.png"),
     telephone: SITE.phone,
     email: SITE.email,
     address: {
@@ -134,7 +134,7 @@ export function blogPostingJsonLd(blog: BlogPost) {
     headline: blog.title,
     description: blog.metaDescription || blog.summary,
     url,
-    image: blog.coverImage?.url ? [absolute(blog.coverImage.url)] : [absolute("/og-home.jpg")],
+    image: blog.coverImage?.url ? [absolute(blog.coverImage.url)] : [absolute("/og-home.png")],
     datePublished: blog.publishedAt,
     dateModified: blog.updatedAt,
     inLanguage: "en-IN",
@@ -147,7 +147,7 @@ export function blogPostingJsonLd(blog: BlogPost) {
       name: SITE.name,
       logo: {
         "@type": "ImageObject",
-        url: absolute("/brand/sma-logo.png"),
+        url: absolute("/logo.png"),
       },
     },
     mainEntityOfPage: {

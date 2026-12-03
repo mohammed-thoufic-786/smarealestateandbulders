@@ -112,7 +112,7 @@ describe("blog metadata", () => {
     expect(metadata.title).toBe("Plot verification checklist");
     expect(metadata.keywords).toEqual(["plots", "documents"]);
     expect(metadata.twitter).toMatchObject({
-      title: "Plot verification checklist | SMA Real Estate & Builders",
+      title: "Plot verification checklist | SMA REALESTATE AND BUILDERS",
     });
     expect(openGraph).toMatchObject({
       type: "article",
@@ -120,7 +120,7 @@ describe("blog metadata", () => {
       publishedTime: "2026-01-10T00:00:00.000Z",
       modifiedTime: "2026-01-12T00:00:00.000Z",
       authors: [SITE.name],
-      title: "Plot verification checklist | SMA Real Estate & Builders",
+      title: "Plot verification checklist | SMA REALESTATE AND BUILDERS",
     });
   });
 

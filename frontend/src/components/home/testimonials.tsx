@@ -14,7 +14,7 @@ export function Testimonials() {
         <SectionHeading
           title="In their words"
           subtitle="What our customers say"
-          description="Customer feedback shared with SMA Real Estate & Builders."
+          description="Customer feedback shared with SMA REALESTATE AND BUILDERS."
           inverted
         />
         <div className="mt-6 grid gap-6 sm:mt-10 sm:grid-cols-2 lg:grid-cols-2">

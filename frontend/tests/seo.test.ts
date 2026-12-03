@@ -69,7 +69,7 @@ function sitemapProperty(slug: string, updatedAt: string): Property {
     nearby: [],
     images: [],
     documents: [],
-    owner: { _id: "sma", name: "SMA Real Estate & Builders" },
+    owner: { _id: "sma", name: "SMA REALESTATE AND BUILDERS" },
     approvalStatus: "pending",
     availabilityStatus: "available",
     verified: false,
@@ -90,7 +90,7 @@ const SITEMAP_BLOG = {
   slug: "published-guide",
   summary: "A published article used to verify sitemap inclusion.",
   content: "This fixture content is long enough to represent a published article body.",
-  author: "SMA Real Estate & Builders",
+  author: "SMA REALESTATE AND BUILDERS",
   category: "Buying guides",
   tags: ["plots"],
   publishedAt: "2026-01-05T00:00:00.000Z",
@@ -230,9 +230,9 @@ describe("page metadata", () => {
     expect(metadata.alternates).toEqual({ canonical: "/contact" });
     expect(metadata.openGraph).toMatchObject({
       url: "/contact",
-      title: "Contact Us | SMA Real Estate & Builders",
+      title: "Contact Us | SMA REALESTATE AND BUILDERS",
     });
-    expect(metadata.twitter).toMatchObject({ title: "Contact Us | SMA Real Estate & Builders" });
+    expect(metadata.twitter).toMatchObject({ title: "Contact Us | SMA REALESTATE AND BUILDERS" });
   });
 
   it("marks the contact page as indexable with an exact www canonical", () => {
@@ -265,7 +265,7 @@ describe("public SEO landing page metadata", () => {
 
     expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(metadata.alternates).toEqual({ canonical: `${BASE_URL}/locations/ulundurpet` });
-    expect(titleText(metadata.title)).toBe("Property in Ulundurpet | SMA Real Estate & Builders");
+    expect(titleText(metadata.title)).toBe("Property in Ulundurpet | SMA REALESTATE AND BUILDERS");
     expect(String(metadata.description)).toContain("Ulundurpet");
   });
 

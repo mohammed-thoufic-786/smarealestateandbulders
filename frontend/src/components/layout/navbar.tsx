@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 const NAVBAR_BG = "bg-background";
 const NAVBAR_BORDER = "border-line";
 const BRAND_SIZE =
-  "shrink-0 [&_img]:mix-blend-darken [&_img]:h-[47px] md:[&_img]:h-9 lg:[&_img]:h-10 xl:[&_img]:h-[52px] [&_span>span:first-child]:text-[20px]/[1.4] md:[&_span>span:first-child]:text-nav xl:[&_span>span:first-child]:text-[22px]/[1.4] [&_span>span:last-child]:text-[17.5px]/[1.5] md:[&_span>span:last-child]:text-eyebrow xl:[&_span>span:last-child]:text-[18.5px]/[1.5]";
+  "shrink-0 [&_img]:h-[47px] md:[&_img]:h-9 lg:[&_img]:h-9 xl:[&_img]:h-[44px]";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -60,7 +60,7 @@ export function Navbar() {
       <header
         data-testid="site-header"
         className={cn(
-          "fixed inset-x-0 top-0 z-50 h-20 border-b sm:h-[88px]",
+          "fixed inset-x-0 top-0 z-50 h-20 border-b sm:h-[88px] lg:h-[76px]",
           NAVBAR_BG,
           NAVBAR_BORDER,
           scrolled && "shadow-[0_8px_24px_rgba(11,45,32,0.08)]",
@@ -81,7 +81,7 @@ export function Navbar() {
                 aria-current={isActive(link.href) ? "page" : undefined}
                 data-active={isActive(link.href)}
                 className={cn(
-                  "nav-link whitespace-nowrap text-sm font-medium transition-all duration-300 ease-smooth lg:text-[18px]",
+                  "nav-link whitespace-nowrap text-sm font-medium transition-all duration-300 ease-smooth lg:text-[15px]",
                   isActive(link.href)
                     ? "text-primary"
                     : "text-muted hover:text-primary",
@@ -98,7 +98,7 @@ export function Navbar() {
               data-analytics-event="select_content"
               data-analytics-content-id="contact_us"
               data-analytics-location="header"
-              className="whitespace-nowrap text-sm font-semibold text-primary transition-colors hover:text-primary-deep lg:text-[17px]"
+              className="whitespace-nowrap text-sm font-semibold text-primary transition-colors hover:text-primary-deep lg:text-[15px]"
             >
               Contact Us
             </Link>
@@ -107,7 +107,7 @@ export function Navbar() {
               data-analytics-event="select_content"
               data-analytics-content-id="view_properties"
               data-analytics-location="header"
-              className="inline-flex h-10 -translate-y-[2px] items-center justify-center whitespace-nowrap rounded-full bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-deep lg:h-11 lg:px-[25px] lg:text-[17px]"
+              className="inline-flex h-10 -translate-y-[2px] items-center justify-center whitespace-nowrap rounded-full bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-deep lg:h-10 lg:px-5 lg:text-[15px]"
             >
               Browse Properties
             </Link>

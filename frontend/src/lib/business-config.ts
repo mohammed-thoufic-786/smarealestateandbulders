@@ -8,7 +8,7 @@ const DEFAULT_INSTAGRAM_URL =
 const DEFAULT_BUSINESS_EMAIL = "smarealestatereal@gmail.com";
 
 export const DEFAULT_WHATSAPP_MESSAGE =
-  "Hello SMA Real Estate & Builders, I would like to enquire about your properties and services. Please contact me.";
+  "Hello SMA REALESTATE AND BUILDERS, I would like to enquire about your properties and services. Please contact me.";
 
 function normalizeWhatsAppNumber(value?: string | null): string {
   const digits = (value || DEFAULT_WHATSAPP_NUMBER).replace(/\D/g, "");
@@ -33,10 +33,10 @@ export function propertyWhatsappMessage(title: string, slug?: string): string {
     slug === "kurunji-garden" || normalizedTitle === "KURUNJI GARDEN" || normalizedTitle === "KURINJI GARDEN";
 
   if (isKurinji) {
-    return "Hello SMA Real Estate & Builders, I am interested in Kurinji Garden. I would like to know more about the property, pricing, location and availability. Please share the details.";
+    return "Hello SMA REALESTATE AND BUILDERS, I am interested in Kurinji Garden. I would like to know more about the property, pricing, location and availability. Please share the details.";
   }
 
-  return `Hello SMA Real Estate & Builders, I am interested in ${title}. I would like to know more about this property. Please share the details.`;
+  return `Hello SMA REALESTATE AND BUILDERS, I am interested in ${title}. I would like to know more about this property. Please share the details.`;
 }
 
 export function contactWhatsappMessage(input: {
@@ -46,7 +46,7 @@ export function contactWhatsappMessage(input: {
   message: string;
 }): string {
   return [
-    "Hello SMA Real Estate & Builders,",
+    "Hello SMA REALESTATE AND BUILDERS,",
     "",
     "I would like to make an enquiry.",
     "",
@@ -70,7 +70,7 @@ export function enquiryWhatsappMessage(input: {
   customerMessage?: string;
 }): string {
   const lines = [
-    "Hello SMA Real Estate & Builders,",
+    "Hello SMA REALESTATE AND BUILDERS,",
     "",
     "I am interested in one of your properties.",
     "",
@@ -105,7 +105,7 @@ export function siteVisitWhatsappMessage(input: {
   enquiryId?: string;
 }): string {
   const lines = [
-    "Hello SMA Real Estate & Builders,",
+    "Hello SMA REALESTATE AND BUILDERS,",
     "",
     "I would like to schedule a site visit.",
     "",

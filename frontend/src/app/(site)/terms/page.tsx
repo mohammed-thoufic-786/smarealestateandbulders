@@ -7,7 +7,7 @@ export function generateMetadata(): Metadata {
   return pageMetadata({
     title: "Terms & Conditions",
     description:
-      "Terms governing the use of the SMA Real Estate & Builders website, its property information and enquiry services.",
+      "Read the terms for using the SMA REALESTATE AND BUILDERS website, property information, enquiries, and related real estate services in Tamil Nadu.",
     path: "/terms",
   });
 }

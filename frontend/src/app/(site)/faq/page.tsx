@@ -10,9 +10,9 @@ import { site, whatsappLink } from "@/lib/site";
 
 export function generateMetadata(): Metadata {
   return pageMetadata({
-    title: "Property Buying FAQs | Tamil Nadu",
+    title: "Property Buying FAQs",
     description:
-      "Answers about plots, layout drawings, site visits, pricing on request and buying property in Tamil Nadu with SMA Real Estate & Builders.",
+      "Get answers from SMA REALESTATE AND BUILDERS about plots, approvals, site visits, pricing on request, and buying property across Tamil Nadu with confidence.",
     path: "/faq",
   });
 }

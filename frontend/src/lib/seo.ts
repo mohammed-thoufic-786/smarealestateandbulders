@@ -1,32 +1,40 @@
 import type { Metadata } from "next";
 import { propertyMetaImageAlt, propertySeoApproval } from "./property-approval";
-import { SITE } from "./site";
+import { BRAND_NAME, SITE } from "./site";
 import type { BlogPost, Property } from "./types";
 
-const DEFAULT_OG_IMAGE = "/og-home.jpg";
-const DEFAULT_OG_IMAGE_ALT = "SMA Real Estate & Builders — plots and villas in Tamil Nadu";
-const BRAND_SUFFIX = "SMA Real Estate & Builders";
-export const HOME_TITLE = "Plots & Villas in Villupuram & Salem | SMA Real Estate & Builders";
-
-export const HOME_DESCRIPTION = `Official plots, villas and land enquiries in Villupuram, Salem and across Tamil Nadu. Document-first process. Call us on ${SITE.displayPhone}.`;
-
-export interface MetaImage {
-  url: string;
-  width?: number;
-  height?: number;
-  alt?: string;
-}
+const DEFAULT_OG_IMAGE = "/og-home.png";
+const DEFAULT_OG_IMAGE_ALT = `${BRAND_NAME} — plots and villas in Tamil Nadu`;
+export const BRAND_SUFFIX = BRAND_NAME;
+const MAX_PAGE_PART = 30;
+export const HOME_PAGE_TITLE = "Plots in Villupuram & Salem";
 
 export function trimAtWordBoundary(value: string, max = 155): string {
   const clean = value.replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean;
-
   const slice = clean.slice(0, max);
   const boundary = slice.lastIndexOf(" ");
   const text = (boundary > 0 ? slice.slice(0, boundary) : slice)
     .trimEnd()
     .replace(/[,;:.]+$/, "");
   return `${text}…`;
+}
+
+export function buildTitle(pagePart: string): string {
+  const clean = pagePart.replace(/\s+/g, " ").trim();
+  const safe = clean.length <= MAX_PAGE_PART ? clean : trimAtWordBoundary(clean, MAX_PAGE_PART);
+  return `${safe} | ${BRAND_SUFFIX}`;
+}
+
+export const HOME_TITLE = buildTitle(HOME_PAGE_TITLE);
+
+export const HOME_DESCRIPTION = `Official plots, villas and land enquiries in Villupuram, Salem and across Tamil Nadu by ${BRAND_NAME}. Call ${SITE.displayPhone} for details.`;
+
+export interface MetaImage {
+  url: string;
+  width?: number;
+  height?: number;
+  alt?: string;
 }
 
 export function metaPath(path: string): string {
@@ -67,7 +75,7 @@ export function pageMetadata({
 }: PageMetaInput): Metadata {
   const resolvedCanonical = canonical === undefined ? metaPath(path) : canonical;
   const trimmed = trimAtWordBoundary(description, maxDescription);
-  const resolvedTitle = absoluteTitle ?? `${title} | ${BRAND_SUFFIX}`;
+  const resolvedTitle = absoluteTitle ?? buildTitle(title);
   const social = socialTitle ?? resolvedTitle;
 
   return {
@@ -85,11 +93,7 @@ export function pageMetadata({
           description: trimmed,
           images: [{ ...image, alt: image.alt ?? DEFAULT_OG_IMAGE_ALT }],
           ...(openGraphType === "article"
-            ? {
-                publishedTime,
-                modifiedTime,
-                authors,
-              }
+            ? { publishedTime, modifiedTime, authors }
             : {}),
         } as Metadata["openGraph"])
       : null,
@@ -114,17 +118,28 @@ export function propertyPlace(property: Property): { locality: string; district:
   return { locality, district };
 }
 
-export function propertyTitle(property: Property): string {
+export function propertyTitlePart(property: Property): string {
+  const exact: Record<string, string> = {
+    "kurunji-garden": "Kurunji Garden â€“ Narasinganur",
+    "prestige-garden": "Prestige Garden â€“ Karipatti",
+    "kmb-garden": "K.M.B Garden Plots, Omalur",
+    "sma-garden": "S.M.A Garden Plots, Orathur",
+  };
+  if (exact[property.slug]) return exact[property.slug];
   const { locality } = propertyPlace(property);
-  return trimAtWordBoundary(`${property.title} – Plots in ${locality}`, 41);
+  const raw = `${property.title} – ${locality}`;
+  return trimAtWordBoundary(raw, MAX_PAGE_PART);
+}
+
+export function propertyTitle(property: Property): string {
+  return buildTitle(propertyTitlePart(property));
 }
 
 export function propertyDescription(property: Property): string {
   const { locality, district } = propertyPlace(property);
   const approval = propertySeoApproval(property);
-
   return trimAtWordBoundary(
-    `${property.title}: ${approval} in ${locality}, ${district}. View the original layout plan, brochure and enquire on WhatsApp.`,
+    `${property.title} in ${locality}, ${district} by ${BRAND_NAME}. ${approval}. View layout plan, brochure and enquire on WhatsApp.`,
     155,
   );
 }
@@ -142,7 +157,7 @@ export function propertyMetadata(property: Property): Metadata {
     : { url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: DEFAULT_OG_IMAGE_ALT };
 
   return pageMetadata({
-    title: propertyTitle(property),
+    title: propertyTitlePart(property),
     description: propertyDescription(property),
     path: `/property/${property.slug}`,
     image,
@@ -150,12 +165,18 @@ export function propertyMetadata(property: Property): Metadata {
   });
 }
 
+export function blogTitlePart(blog: BlogPost): string {
+  return trimAtWordBoundary(blog.seoTitle || blog.title, MAX_PAGE_PART);
+}
+
 export function blogTitle(blog: BlogPost): string {
-  return trimAtWordBoundary(blog.seoTitle || blog.title, 68);
+  return buildTitle(blogTitlePart(blog));
 }
 
 export function blogDescription(blog: BlogPost): string {
-  return trimAtWordBoundary(blog.metaDescription || blog.summary, 158);
+  const base = blog.metaDescription || blog.summary;
+  const withBrand = base.includes(BRAND_NAME) ? base : `${base} Read more from ${BRAND_NAME}.`;
+  return trimAtWordBoundary(withBrand, 158);
 }
 
 export function blogMetadata(blog: BlogPost): Metadata {
@@ -164,7 +185,7 @@ export function blogMetadata(blog: BlogPost): Metadata {
     : { url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: DEFAULT_OG_IMAGE_ALT };
 
   const metadata = pageMetadata({
-    title: blogTitle(blog),
+    title: blogTitlePart(blog),
     description: blogDescription(blog),
     path: `/blog/${blog.slug}`,
     canonical: blog.canonicalUrl || `/blog/${blog.slug}`,

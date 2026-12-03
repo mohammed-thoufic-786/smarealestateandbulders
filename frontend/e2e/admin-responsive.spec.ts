@@ -84,7 +84,7 @@ const blogRecord = {
   slug: "kurunji-garden-buying-guide",
   summary: "A practical guide to choosing a plotted development in Tamil Nadu.",
   content: "# Buying guide\n\nA short article used by the responsive test suite.",
-  author: "SMA Real Estate & Builders",
+  author: "SMA REALESTATE AND BUILDERS",
   category: "Buying guides",
   tags: ["plots", "kurunji garden"],
   focusKeyword: "plotted development",

@@ -19,7 +19,7 @@ export const PROPERTY_TYPE_PAGES: PropertyTypePage[] = [
     imageAlt: "Residential plots with a map pin on green land",
     objectPosition: "center 60%",
     intro:
-      "SMA Real Estate & Builders publishes official residential plotted developments with original layout drawings available to inspect. Our current listings are in Villupuram and Salem districts.",
+      "SMA REALESTATE AND BUILDERS publishes official residential plotted developments with original layout drawings available to inspect. Our current listings are in Villupuram and Salem districts.",
   },
   {
     slug: "agricultural-land",
@@ -29,7 +29,7 @@ export const PROPERTY_TYPE_PAGES: PropertyTypePage[] = [
     imageAlt: "Aerial view of agricultural fields",
     objectPosition: "center 55%",
     intro:
-      "SMA Real Estate & Builders currently does not publish an official agricultural land listing on this website. Our team can help you enquire about agricultural land options in Tamil Nadu.",
+      "SMA REALESTATE AND BUILDERS currently does not publish an official agricultural land listing on this website. Our team can help you enquire about agricultural land options in Tamil Nadu.",
   },
   {
     slug: "villa",
@@ -39,7 +39,7 @@ export const PROPERTY_TYPE_PAGES: PropertyTypePage[] = [
     imageAlt: "Modern villa exterior",
     objectPosition: "center 40%",
     intro:
-      "SMA Real Estate & Builders currently does not publish an official villa listing on this website. Our team can help you enquire about villa options in Tamil Nadu.",
+      "SMA REALESTATE AND BUILDERS currently does not publish an official villa listing on this website. Our team can help you enquire about villa options in Tamil Nadu.",
   },
   {
     slug: "apartment",
@@ -49,7 +49,7 @@ export const PROPERTY_TYPE_PAGES: PropertyTypePage[] = [
     imageAlt: "Apartment building exterior",
     objectPosition: "center 35%",
     intro:
-      "SMA Real Estate & Builders currently does not publish an official apartment listing on this website. Our team can help you enquire about apartment options in Tamil Nadu.",
+      "SMA REALESTATE AND BUILDERS currently does not publish an official apartment listing on this website. Our team can help you enquire about apartment options in Tamil Nadu.",
   },
   {
     slug: "independent-house",
@@ -59,7 +59,7 @@ export const PROPERTY_TYPE_PAGES: PropertyTypePage[] = [
     imageAlt: "Independent house exterior",
     objectPosition: "center 45%",
     intro:
-      "SMA Real Estate & Builders currently does not publish an official independent house listing on this website. Our team can help you enquire about independent house options in Tamil Nadu.",
+      "SMA REALESTATE AND BUILDERS currently does not publish an official independent house listing on this website. Our team can help you enquire about independent house options in Tamil Nadu.",
   },
   {
     slug: "commercial-space",
@@ -69,7 +69,7 @@ export const PROPERTY_TYPE_PAGES: PropertyTypePage[] = [
     imageAlt: "Commercial building interior",
     objectPosition: "center 40%",
     intro:
-      "SMA Real Estate & Builders currently does not publish an official commercial space listing on this website. Our team can help you enquire about commercial options in Tamil Nadu.",
+      "SMA REALESTATE AND BUILDERS currently does not publish an official commercial space listing on this website. Our team can help you enquire about commercial options in Tamil Nadu.",
   },
 ];
 

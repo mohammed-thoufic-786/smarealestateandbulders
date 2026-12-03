@@ -262,13 +262,11 @@
 @media (min-width: 1025px) {
   .hero {
     aspect-ratio: auto;
-    min-height: 100vh;
-    min-height: 100svh;
+    min-height: clamp(560px, calc(100svh - 76px), 900px);
   }
 
   .copy {
-    min-height: 100vh;
-    min-height: 100svh;
+    min-height: clamp(560px, calc(100svh - 76px), 900px);
     padding: 7rem 7.5vw;
   }
 
@@ -286,14 +284,11 @@
 @media (min-width: 641px) and (max-width: 1024px) {
   .hero {
     aspect-ratio: auto;
-    min-height: 100vh;
-    min-height: 100svh;
-    background-position: 58% center;
-  }
+    min-height: clamp(560px, calc(100svh - 88px), 900px);
+      }
 
   .copy {
-    min-height: 100vh;
-    min-height: 100svh;
+    min-height: clamp(560px, calc(100svh - 88px), 900px);
     padding: 6.5rem 7vw;
   }
 
@@ -317,7 +312,6 @@
     aspect-ratio: auto;
     min-height: 0;
     padding-bottom: 2rem;
-    background-position: 58% center;
   }
 
   .copy {
@@ -387,3 +381,7 @@
     margin: 1rem 1.25rem 0;
   }
 }
+
+
+
+

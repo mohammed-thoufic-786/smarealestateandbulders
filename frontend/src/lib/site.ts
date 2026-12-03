@@ -27,23 +27,26 @@ export function stripTrackingParams(value: string): string {
   }
 }
 
+export const BRAND_NAME = "SMA REALESTATE AND BUILDERS";
+export const SITE_URL = "https://www.smarealestates.com";
+
 function normalizeSiteUrl(value: string): string {
   try {
     const url = new URL(value);
     if (url.hostname === "smarealestates.com") url.hostname = "www.smarealestates.com";
     return url.toString().replace(/\/$/, "");
   } catch {
-    return "https://www.smarealestates.com";
+    return SITE_URL;
   }
 }
 
 export const SITE = {
-  url: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.smarealestates.com"),
-  name: "SMA Real Estate & Builders",
-  legalName: "SMA Real Estate & Builders",
+  url: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL ?? SITE_URL),
+  name: BRAND_NAME,
+  legalName: BRAND_NAME,
   tagline: "Trust begins here, your future starts here.",
   description:
-    "SMA Real Estate & Builders — a Tamil Nadu real-estate company helping families and investors buy plots, villas, apartments and commercial space with clear paperwork and fair pricing.",
+    `${BRAND_NAME} is a Tamil Nadu real-estate company helping families and investors buy plots, villas, apartments and commercial space with clear paperwork and fair pricing.`,
   locale: "en_IN",
   phone: "+919150128777",
   displayPhone: "+91 91501 28777",

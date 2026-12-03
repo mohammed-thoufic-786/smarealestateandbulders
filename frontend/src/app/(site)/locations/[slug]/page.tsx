@@ -12,7 +12,7 @@ import { getPropertiesByIds } from "@/lib/data/repository";
 import { SERVICE_LOCATIONS, getServiceLocation } from "@/lib/data/locations";
 import { faqJsonLd } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
-import { SITE, whatsappLink } from "@/lib/site";
+import { whatsappLink } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -30,27 +30,31 @@ export async function generateMetadata({
   if (!location) {
     return pageMetadata({
       title: "Location not found",
-      description: "The requested SMA service location is not available.",
+      description: "The requested service location is not available on SMA REALESTATE AND BUILDERS. Browse our active Tamil Nadu locations.",
       path: "/locations",
       canonical: null,
       robots: { index: false, follow: false },
     });
   }
 
-  const properties = await getPropertiesByIds(location.propertySlugs);
-  const hasListings = properties.length > 0;
-
-  const metadata = pageMetadata({
-    title: hasListings
-      ? `Plots for Sale in ${location.name}, Tamil Nadu`
-      : `Property Enquiries in ${location.name}, Tamil Nadu`,
+      const titleMap: Record<string, string> = {
+    salem: "Plots for Sale in Salem",
+    villupuram: "Plots for Sale in Villupuram",
+    vandavasi: "Property in Vandavasi",
+    kanchipuram: "Property in Kanchipuram",
+    madurantakam: "Property in Madurantakam",
+    melmaruvathur: "Property in Melmaruvathur",
+    acharapakam: "Property in Acharapakam",
+    ulundurpet: "Property in Ulundurpet",
+    vikravandi: "Property in Vikravandi",
+  };
+  const title = titleMap[location.slug] ?? `Property in ${location.name}`;
+  return pageMetadata({
+    title,
     description: location.metaDescription,
     path: `/locations/${location.slug}`,
-    canonical: `${SITE.url}/locations/${location.slug}`,
     robots: { index: true, follow: true },
   });
-
-  return location.seoTitle ? { ...metadata, title: { absolute: location.seoTitle } } : metadata;
 }
 
 export default async function LocationPage({
@@ -136,7 +140,7 @@ export default async function LocationPage({
           </ul>
         </section>
 
-        <section className="mt-12" aria-labelledby="location-properties">
+                <section className="mt-12" aria-labelledby="location-properties">
           <h2 id="location-properties" className="font-display text-heading font-bold text-foreground">
             {hasListings ? `SMA properties in ${location.name}` : `Property enquiries in ${location.name}`}
           </h2>
@@ -148,37 +152,32 @@ export default async function LocationPage({
             </div>
           ) : (
             <div className="mt-6 rounded-2xl border border-gold/25 bg-surface p-6 text-body leading-relaxed text-muted">
-              <p>
-                We do not currently publish a property in {location.name}. Tell us what you are looking
-                for and our team will help with available options across Tamil Nadu.
+              <p className="font-semibold text-foreground">Coming soon in {location.name}</p>
+              <p className="mt-2">
+                We do not currently publish an official SMA property listing in {location.name}. Our team can still help you enquire about suitable plot and property options, document checks, and site visit planning in and around {location.district} district.
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
+                <Link href="/contact" className={buttonVariants({ size: "lg" })}>
+                  Enquire now <ArrowRight className="h-4 w-4" />
+                </Link>
                 <a
-                  href={whatsappLink(
-                    `Hello SMA Real Estate & Builders, I would like to enquire about property options in ${location.name}. Please share the details.`,
-                  )}
+                  href={whatsappLink(`Hello SMA REALESTATE AND BUILDERS, I would like to enquire about property options in ${location.name}. Please share the details.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-analytics-location="location_empty_state"
-                  className={buttonVariants({ size: "lg" })}
-                >
-                  <MessageCircle className="h-4 w-4" /> Enquire on WhatsApp
-                </a>
-                <Link
-                  href="/contact"
-                  data-analytics-event="select_content"
-                  data-analytics-content-id="contact_us"
-                  data-analytics-location="location_empty_state"
                   className={buttonVariants({ variant: "outline", size: "lg" })}
                 >
-                  Contact us <ArrowRight className="h-4 w-4" />
-                </Link>
+                  <MessageCircle className="h-4 w-4" /> WhatsApp us
+                </a>
               </div>
             </div>
           )}
         </section>
 
-        <section className="mt-12 max-w-3xl">
+        {!hasListings && <LocationComingSoonContent location={location} nearby={nearby.length > 0 ? nearby : otherLocations} />}
+
+        {hasListings && (
+          <section className="mt-12 max-w-3xl">
           <h2 className="font-display text-heading font-bold text-foreground">
             Ask about availability and documents
           </h2>
@@ -187,7 +186,7 @@ export default async function LocationPage({
           </p>
           <a
             href={whatsappLink(
-              `Hello SMA Real Estate & Builders, I am interested in plots and property options in ${location.name}. Please share more details.`,
+              `Hello SMA REALESTATE AND BUILDERS, I am interested in plots and property options in ${location.name}. Please share more details.`,
             )}
             target="_blank"
             rel="noopener noreferrer"
@@ -197,7 +196,9 @@ export default async function LocationPage({
             <MessageCircle className="h-4 w-4" /> Chat about {location.name}
           </a>
         </section>
+        )}
 
+        {hasListings && (
         <section className="mt-12 max-w-3xl">
           <h2 className="font-display text-heading font-bold text-foreground">
             Frequently asked questions
@@ -207,6 +208,7 @@ export default async function LocationPage({
           </div>
           <JsonLd data={faqJsonLd(faqs, `/locations/${location.slug}`)} />
         </section>
+        )}
 
         <section className="mt-12">
           <h2 className="font-display text-heading font-bold text-foreground">Continue exploring</h2>
@@ -251,5 +253,61 @@ export default async function LocationPage({
         </section>
       </div>
     </div>
+  );
+}
+
+type LocationWithContent = (typeof SERVICE_LOCATIONS)[number];
+
+function LocationComingSoonContent({
+  location,
+  nearby,
+}: {
+  location: LocationWithContent;
+  nearby: LocationWithContent[];
+}) {
+  const name = location.name;
+  const district = location.district;
+  const nearbyNames = nearby.map((n) => n.name).slice(0, 3).join(", ");
+  return (
+    <>
+      <section className="mt-12 max-w-3xl">
+        <h2 className="font-display text-heading font-bold text-foreground">Buying property in {name}</h2>
+        <p className="mt-4 text-body leading-relaxed text-muted">
+          {name} in {district} district is an area where buyers often look for residential plots, future home sites, and long-term land investments. At SMA REALESTATE AND BUILDERS, we help customers evaluate opportunities around {name} with a document-first approach. Even when an official listing is not currently published on this page, our team can guide you on available options, local pricing expectations, and the practical checks that matter before you commit to a property.
+        </p>
+        <p className="mt-3 text-body leading-relaxed text-muted">
+          When considering DTCP approved layouts and plotted developments near {name}, it is important to verify the approval number, layout plan, parent documents, and access roads. We encourage buyers to inspect the original layout drawing, confirm plot boundaries on site, and understand connectivity to nearby landmarks, schools, markets, and transport routes. Our local knowledge across Tamil Nadu helps you compare {name} with nearby areas{nearbyNames ? ` such as ${nearbyNames}` : ""} so you can make a confident decision.
+        </p>
+        <p className="mt-3 text-body leading-relaxed text-muted">
+          SMA REALESTATE AND BUILDERS supports you from first enquiry to site visit and documentation review. If you are looking for a plot in {name}, share your budget, preferred size, and timeline. We will respond with suitable options, explain the paperwork clearly, and arrange the next steps. For genuine guidance and transparent property support in {district} district, contact our team today.
+        </p>
+      </section>
+
+      <section className="mt-12 max-w-3xl">
+        <h2 className="font-display text-heading font-bold text-foreground">Frequently asked questions about {name}</h2>
+        <div className="mt-5">
+          <Accordion
+            items={[
+              { q: `Is SMA REALESTATE AND BUILDERS active in ${name}?`, a: `Yes. SMA REALESTATE AND BUILDERS assists buyers with property enquiries in ${name} and across ${district} district. Contact us to check current availability.` },
+              { q: `Can I find DTCP approved layouts near ${name}?`, a: `DTCP approval depends on the specific layout. We help you verify approval details, layout drawings, and related documents before you proceed.` },
+              { q: `How do I enquire about plots in ${name}?`, a: `Use the Contact Us page or WhatsApp button on this page. Share your requirement and our team will respond with suitable options and next steps.` },
+              { q: `Do you arrange site visits in ${name}?`, a: `Yes. Once we understand your requirement, SMA REALESTATE AND BUILDERS can help arrange a site visit and guide you through the document verification process.` },
+            ]}
+          />
+        </div>
+      </section>
+
+      <section className="mt-12 max-w-3xl">
+        <h2 className="font-display text-heading font-bold text-foreground">Explore nearby options</h2>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link href="/buy/type/residential-plot" className="rounded-full border border-gold/40 px-5 py-2.5 text-nav font-semibold text-foreground hover:border-gold hover:text-gold">Residential Plots</Link>
+          <Link href="/buy" className="rounded-full border border-gold/40 px-5 py-2.5 text-nav font-semibold text-foreground hover:border-gold hover:text-gold">All Properties</Link>
+          <Link href="/contact" className="rounded-full border border-gold/40 px-5 py-2.5 text-nav font-semibold text-foreground hover:border-gold hover:text-gold">Contact Us</Link>
+          {nearby.map((item) => (
+            <Link key={item.slug} href={`/locations/${item.slug}`} className="rounded-full border border-gold/40 px-5 py-2.5 text-nav font-semibold text-foreground hover:border-gold hover:text-gold">{item.name}</Link>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

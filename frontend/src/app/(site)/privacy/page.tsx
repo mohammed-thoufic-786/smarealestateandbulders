@@ -6,7 +6,7 @@ export function generateMetadata(): Metadata {
   return pageMetadata({
     title: "Privacy Policy",
     description:
-      "How SMA Real Estate & Builders collects, uses, shares and protects personal information submitted through this website.",
+      "Learn how SMA REALESTATE AND BUILDERS collects, uses, shares and protects personal information submitted through our Tamil Nadu property website.",
     path: "/privacy",
   });
 }

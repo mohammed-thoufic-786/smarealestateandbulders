@@ -1,49 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Compass, Home, Search } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
+import { pageMetadata } from "@/lib/seo";
+import { BRAND_NAME } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: { absolute: "Page not found | SMA Real Estate & Builders" },
-  description: "The page you requested is not available. Browse SMA properties, locations or contact our team.",
-  alternates: { canonical: null },
-  openGraph: null,
-  twitter: null,
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Page not found",
+  absoluteTitle: `Page not found | ${BRAND_NAME}`,
+  description: "The page you are looking for does not exist or may have moved. Explore properties, locations and contact SMA REALESTATE AND BUILDERS.",
+  path: "/404",
+  canonical: null,
+  robots: { index: false, follow: true },
+});
 
 export default function NotFound() {
   return (
-    <div className="grid min-h-screen place-items-center bg-espresso px-6">
-      <div className="w-full max-w-md text-center">
-        <div className="flex justify-center">
-          <Logo light />
-        </div>
-        <p className="mt-10 font-display text-7xl font-bold text-white">404</p>
-        <h1 className="mt-4 font-display text-section font-semibold text-white">This page has moved on</h1>
-        <p className="mt-3 text-body text-line">
-          The page you&apos;re looking for doesn&apos;t exist or is no longer available. Let&apos;s get you back
-          on track.
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/"
-            className="flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-nav font-semibold text-espresso transition-colors hover:bg-gold-400"
-          >
-            <Home className="h-4 w-4" /> Back home
-          </Link>
-          <Link
-            href="/buy"
-            className="flex items-center gap-2 rounded-full border border-gold/30 px-6 py-3 text-nav font-semibold text-white transition-colors hover:border-gold hover:text-gold"
-          >
-            <Search className="h-4 w-4" /> Browse properties
-          </Link>
-          <Link
-            href="/locations"
-            className="flex items-center gap-2 rounded-full border border-gold/30 px-6 py-3 text-nav font-semibold text-white transition-colors hover:border-gold hover:text-gold"
-          >
-            <Compass className="h-4 w-4" /> Explore locations
-          </Link>
-        </div>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
+      <Logo />
+      <p className="mt-16 font-display text-8xl font-bold text-gold">404</p>
+      <h1 className="mt-4 font-display text-display-3 font-bold text-primary">
+        This page took a wrong turn
+      </h1>
+      <p className="mt-3 max-w-md text-body leading-relaxed text-muted">
+        The page you&apos;re looking for doesn&apos;t exist or may have moved. Let&apos;s get you back on track.
+      </p>
+      <div className="mt-8 flex gap-3">
+        <Link
+          href="/"
+          className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-nav font-semibold text-white hover:bg-primary-deep"
+        >
+          Go home
+        </Link>
+        <Link
+          href="/buy"
+          className="inline-flex h-11 items-center rounded-full border border-gold px-6 text-nav font-semibold text-primary hover:bg-gold/10"
+        >
+          Browse properties
+        </Link>
       </div>
     </div>
   );

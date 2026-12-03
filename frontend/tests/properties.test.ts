@@ -38,7 +38,7 @@ function property(overrides: Partial<Property> = {}): Property {
     nearby: [],
     images: [{ url: "/properties/kurunji-garden/property-site.jpg", alt: "Kurunji Garden", isCover: true }],
     documents: [],
-    owner: { _id: "sma", name: "SMA Real Estate & Builders" },
+    owner: { _id: "sma", name: "SMA REALESTATE AND BUILDERS" },
     approvalStatus: "pending",
     availabilityStatus: "available",
     verified: false,

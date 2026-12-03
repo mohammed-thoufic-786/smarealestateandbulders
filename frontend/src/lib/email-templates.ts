@@ -27,7 +27,7 @@ function renderDocument(title: string, subtitle: string, rows: [string, string |
   return `<!doctype html><html><body style="margin:0;padding:24px;background:#f5f1e8;font-family:Inter,Arial,sans-serif">
   <div style="max-width:600px;margin:0 auto;overflow:hidden;border:1px solid rgba(191,160,84,.35);border-radius:18px;background:#0d0d0d;color:#ededed">
     <div style="padding:28px 28px 22px;border-bottom:1px solid rgba(191,160,84,.25)">
-      <p style="margin:0;color:#bfa054;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase">SMA Real Estate &amp; Builders</p>
+      <p style="margin:0;color:#bfa054;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase">SMA REALESTATE AND BUILDERS</p>
       <h1 style="margin:10px 0 6px;font-size:22px;line-height:1.3;color:#ededed">${escapeHtml(title)}</h1>
       <p style="margin:0;color:#d8cdb6;font-size:13px">${escapeHtml(subtitle)}</p>
     </div>

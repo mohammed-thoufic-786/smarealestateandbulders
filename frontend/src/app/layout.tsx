@@ -8,7 +8,7 @@ import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { AppProviders } from "@/components/providers/app-providers";
 import { siteJsonLd } from "@/lib/schema";
 import { SITE } from "@/lib/site";
-import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/seo";
+import { BRAND_SUFFIX, HOME_DESCRIPTION, HOME_TITLE } from "@/lib/seo";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -29,14 +29,18 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
     default: HOME_TITLE,
-    template: "%s | SMA Real Estate & Builders",
+    template: `%s | ${BRAND_SUFFIX}`,
   },
   description: HOME_DESCRIPTION,
   authors: [{ name: SITE.legalName }],
   icons: {
-    icon: [{ url: "/brand/sma-logo.png", type: "image/png", sizes: "1024x1024" }],
-    shortcut: ["/brand/sma-logo.png"],
-    apple: [{ url: "/brand/sma-logo.png", type: "image/png", sizes: "1024x1024" }],
+    icon: [
+      { url: "/icon.png", type: "image/png", sizes: "32x32" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: ["/icon.png"],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
 };
 

@@ -13,14 +13,14 @@ export function generateMetadata(): Metadata {
   return pageMetadata({
     title: "About Us",
     description:
-      "Meet SMA Real Estate & Builders of Villupuram, led by Haji S.M. Abdul Hakkim. Document-first property guidance in Tamil Nadu.",
+      "Meet SMA REALESTATE AND BUILDERS in Villupuram, led by Haji S.M. Abdul Hakkim, for clear, document-first property guidance across Tamil Nadu communities.",
     path: "/about",
   });
 }
 
 const VALUES = [
   { icon: Compass, title: "Clarity over noise", body: "Every page is designed to help you to understand and decide." },
-  { icon: Sparkles, title: "On the ground", body: "Local property knowledge across Tamil Nadu — guidance you can act on." },
+  { icon: Sparkles, title: "On the ground", body: "Local property knowledge across Tamil Nadu â€” guidance you can act on." },
 ];
 
 export default async function AboutPage() {
@@ -31,7 +31,7 @@ export default async function AboutPage() {
       <PageHeader
         eyebrow="About SMA"
         title="A real estate company built on trust"
-        description="SMA Real Estate & Builders helps families and investors buy property in Tamil Nadu with clear paperwork, fair pricing and honest advice."
+        description="SMA REALESTATE AND BUILDERS helps families and investors buy property in Tamil Nadu with clear paperwork, fair pricing and honest advice."
         breadcrumb={[{ href: "/about", label: "About" }]}
       />
 
@@ -133,7 +133,7 @@ export default async function AboutPage() {
                 className: "text-foreground hover:text-gold-600",
               })}
             >
-              Talk to our team
+              Contact us
             </Link>
           </div>
         </div>

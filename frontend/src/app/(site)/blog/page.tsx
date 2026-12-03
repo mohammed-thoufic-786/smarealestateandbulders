@@ -34,9 +34,8 @@ function buildHref(input: {
 
 export function generateMetadata(): Metadata {
   return pageMetadata({
-    title: "Real Estate Blog & Property Guides",
-    description:
-      "Practical guides on buying plots, checking documents, planning a site visit and investing in property across Villupuram, Salem and Tamil Nadu.",
+    title: "Real Estate Blog & Guides",
+    description: "Read practical property guides from SMA REALESTATE AND BUILDERS on plots, approvals, site visits, and buying property in Villupuram, Salem and Tamil Nadu.",
     path: "/blog",
   });
 }
@@ -71,7 +70,17 @@ export default async function BlogPage({
       />
 
       <div className="container-x py-10 sm:py-16">
-        <div className="flex flex-col gap-6 rounded-3xl border border-gold/25 bg-surface p-5 sm:p-7">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="font-display text-heading font-bold text-foreground">Property guides by SMA REALESTATE AND BUILDERS</h2>
+          <p className="mt-4 text-body leading-relaxed text-muted">
+            The SMA REALESTATE AND BUILDERS blog is built to help buyers, investors, and families make informed property decisions in Tamil Nadu. Buying land or property involves more than finding a good location. It requires careful document checks, understanding approvals, comparing prices, and knowing the right questions to ask before a site visit. Our guides break these topics into clear, practical advice you can use.
+          </p>
+          <p className="mt-3 text-body leading-relaxed text-muted">
+            Whether you are exploring residential plots in Villupuram, checking DTCP approval details, planning a site visit, or comparing property options across Salem, Kanchipuram, and nearby areas, these articles are designed to give you confidence. We share local insights, document-first checklists, and straightforward explanations so you can avoid common mistakes and move forward with clarity. Browse the latest guides below and contact our team if you need personal assistance.
+          </p>
+        </div>
+
+        <div className="mt-10 flex flex-col gap-6 rounded-3xl border border-gold/25 bg-surface p-5 sm:p-7">
           <form
             action="/blog"
             method="get"

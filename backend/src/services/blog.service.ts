@@ -138,7 +138,7 @@ function toPublicBlog(value: unknown): JsonRecord {
     summary: text(record.summary),
     content: text(record.content),
     coverImage: coverImage?.url ? coverImage : undefined,
-    author: text(record.author, "SMA Real Estate & Builders"),
+    author: text(record.author, "SMA REALESTATE AND BUILDERS"),
     category: text(record.category),
     tags: Array.isArray(record.tags)
       ? record.tags.filter((tag): tag is string => typeof tag === "string")

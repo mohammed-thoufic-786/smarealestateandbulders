@@ -7,9 +7,9 @@ import styles from "./buy.module.css";
 
 export function generateMetadata(): Metadata {
   return pageMetadata({
-    title: "Plots & Villas for Sale in Tamil Nadu",
+    title: "Plots & Villas for Sale in TN",
     description:
-      "Browse official residential plots and enquire about villas, agricultural land and homes across Villupuram, Salem and Tamil Nadu. Price on request.",
+      "Browse official plots and enquire about villas, land and homes across Villupuram, Salem and Tamil Nadu with SMA REALESTATE AND BUILDERS. Call for details.",
     path: "/buy",
   });
 }
