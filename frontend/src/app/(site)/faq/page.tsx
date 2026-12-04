@@ -29,7 +29,7 @@ export default function FaqPage() {
       />
 
       <div className="container-x py-8 sm:py-14">
-        <div className="mx-auto max-w-3xl">
+        <div className="max-w-3xl">
           <Accordion items={FAQS} />
 
           <div className="mt-8 rounded-2xl border border-gold/25 bg-foreground p-8 text-center sm:mt-12">

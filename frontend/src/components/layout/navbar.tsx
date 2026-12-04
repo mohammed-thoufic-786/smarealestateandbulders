@@ -65,7 +65,7 @@ export function Navbar() {
           scrolled && "shadow-[0_8px_24px_rgba(11,45,32,0.08)]",
         )}
       >
-        <div className="container-x flex h-full items-center pl-8 sm:pl-[41px]">
+        <div className="container-x flex h-full items-center">
           <Logo priority className={BRAND_SIZE} />
 
           <nav

@@ -269,10 +269,6 @@ body {
     padding-right: max(5vw, calc((100vw - 1760px) / 2));
   }
 
-  header .container-x {
-    padding-left: 41px;
-    padding-right: 32px;
-  }
 }
 
 @layer utilities {

@@ -65,7 +65,7 @@ export default function TermsPage() {
         breadcrumb={[{ href: "/terms", label: "Terms" }]}
       />
       <div className="container-x py-8 sm:py-14">
-        <div className="mx-auto max-w-3xl space-y-6 sm:space-y-8">
+        <div className="max-w-3xl space-y-6 sm:space-y-8">
           {SECTIONS.map((s) => (
             <section key={s.h}>
               <h2 className="font-display text-subheading font-semibold text-foreground">{s.h}</h2>
