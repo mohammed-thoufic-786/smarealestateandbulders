@@ -41,8 +41,8 @@ export function Logo({
   const brandLine2 = brandWords.slice(2).join(" ");
 
   // Nav/menu: transparent trimmed logo (no white box on cream). Footer: original logo in light chip on dark bg.
-  const navLogo = "/brand/sma-logo-nav.png";
-  const footerLogo = "/brand/sma-logo.png";
+  const navLogo = "/brand/sma-logo-nav.webp";
+  const footerLogo = "/brand/sma-logo.webp";
 
   return (
     <Link
@@ -58,8 +58,9 @@ export function Logo({
             width={1024}
             height={1024}
             priority={priority}
-            sizes="48px"
-            className="h-9 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-10"
+            unoptimized
+            sizes="(min-width: 640px) 46px, 42px"
+            className="h-9 w-[42px] shrink-0 object-contain sm:h-10 sm:w-[46px]"
           />
         </span>
       ) : (
@@ -69,8 +70,9 @@ export function Logo({
           width={1024}
           height={881}
           priority={priority}
-          sizes="(min-width: 1280px) 56px, (min-width: 1024px) 48px, (min-width: 768px) 42px, 46px"
-          className="h-10 w-auto shrink-0 object-contain mix-blend-darken transition-transform duration-300 group-hover:scale-105 md:h-9 lg:h-10 xl:h-[52px]"
+          unoptimized
+          sizes="(min-width: 1280px) 60px, (min-width: 1024px) 46px, (min-width: 768px) 42px, 46px"
+          className="h-10 w-[46px] shrink-0 object-contain mix-blend-darken md:h-9 md:w-[42px] lg:h-10 lg:w-[46px] xl:h-[52px] xl:w-[60px]"
         />
       )}
       <span className="flex min-w-0 flex-col leading-none">

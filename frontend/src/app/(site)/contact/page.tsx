@@ -56,7 +56,7 @@ export default function ContactPage() {
     url: `${SITE.url}/contact`,
     telephone: SITE.phone,
     email: SITE.email,
-    logo: `${SITE.url}/brand/sma-logo.png`,
+    logo: `${SITE.url}/brand/sma-logo.webp`,
     image: `${SITE.url}/og-home.png`,
     address: { "@type": "PostalAddress", streetAddress: SITE.address.street, addressLocality: SITE.address.city, addressRegion: SITE.address.region, postalCode: SITE.address.postal, addressCountry: SITE.address.country },
     areaServed: SERVICE_AREAS.map((area) => ({ "@type": "City", name: area.name })),
@@ -102,35 +102,44 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <section className="mt-12 max-w-3xl">
-          <h2 className="font-display text-heading font-bold text-foreground">How the enquiry process works</h2>
-          <p className="mt-4 text-body leading-relaxed text-muted">When you contact SMA REALESTATE AND BUILDERS, we start by understanding your requirement, including location, budget, property type, and timeline. Our team then shares suitable options, explains the available documents, and answers your questions clearly. If the property matches your needs, we help arrange a site visit and guide you through the important checks before you make a decision.</p>
+        <section className="mt-12 sm:mt-16">
+          <div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
+            <div className="rounded-2xl border border-gold/25 bg-surface p-6">
+              <h2 className="font-display text-subheading font-semibold text-foreground">How the enquiry process works</h2>
+              <p className="mt-4 max-w-[70ch] text-body leading-relaxed text-muted">When you contact SMA REALESTATE AND BUILDERS, we start by understanding your requirement, including location, budget, property type, and timeline. Our team then shares suitable options, explains the available documents, and answers your questions clearly. If the property matches your needs, we help arrange a site visit and guide you through the important checks before you make a decision.</p>
+            </div>
+            <div className="rounded-2xl border border-gold/25 bg-surface p-6">
+              <h2 className="font-display text-subheading font-semibold text-foreground">What to keep ready when calling</h2>
+              <p className="mt-4 max-w-[70ch] text-body leading-relaxed text-muted">To help us assist you quickly, keep your preferred location, budget range, expected plot or property size, and intended use ready. If you are calling about a specific listing, note the property name or page link. It also helps to have your timeline and any questions about approvals, documents, or site visits prepared in advance.</p>
+            </div>
+            <div className="rounded-2xl border border-gold/25 bg-surface p-6">
+              <h2 className="font-display text-subheading font-semibold text-foreground">How we help</h2>
+              <p className="mt-4 max-w-[70ch] text-body leading-relaxed text-muted">Our team helps you shortlist properties, understand location advantages, review layout drawings and approvals, and plan site visits. We focus on transparent communication so you know what documents are available, what checks are needed, and what the next step should be. Whether you are buying your first plot or evaluating land for investment, SMA REALESTATE AND BUILDERS provides practical, local guidance across Tamil Nadu.</p>
+            </div>
+          </div>
         </section>
-        <section className="mt-12 max-w-3xl">
-          <h2 className="font-display text-heading font-bold text-foreground">What to keep ready when calling</h2>
-          <p className="mt-4 text-body leading-relaxed text-muted">To help us assist you quickly, keep your preferred location, budget range, expected plot or property size, and intended use ready. If you are calling about a specific listing, note the property name or page link. It also helps to have your timeline and any questions about approvals, documents, or site visits prepared in advance.</p>
-        </section>
-        <section className="mt-12 max-w-3xl">
-          <h2 className="font-display text-heading font-bold text-foreground">How we help</h2>
-          <p className="mt-4 text-body leading-relaxed text-muted">Our team helps you shortlist properties, understand location advantages, review layout drawings and approvals, and plan site visits. We focus on transparent communication so you know what documents are available, what checks are needed, and what the next step should be. Whether you are buying your first plot or evaluating land for investment, SMA REALESTATE AND BUILDERS provides practical, local guidance across Tamil Nadu.</p>
-        </section>
-        <section className="mt-12 max-w-3xl">
+        <section className="mt-12 sm:mt-16">
           <h2 className="font-display text-heading font-bold text-foreground">Service areas</h2>
-          <p className="mt-3 text-body text-muted">We assist buyers across these Tamil Nadu locations:</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <p className="mt-3 max-w-[75ch] text-body text-muted">We assist buyers across these Tamil Nadu locations:</p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {SERVICE_AREAS.map((area) => (
-              <div key={area.name} className="rounded-2xl border border-gold/25 bg-surface p-4">
+              <div key={area.name} className="rounded-2xl border border-gold/25 bg-surface p-5">
                 <p className="font-semibold text-foreground">{area.name}</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{area.note}</p>
               </div>
             ))}
           </div>
         </section>
-        <section className="mt-12 max-w-3xl">
-          <h2 className="font-display text-heading font-bold text-foreground">Frequently asked questions</h2>
-          <div className="mt-5"><Accordion items={FAQS} /></div>
+        <section className="mt-12 sm:mt-16">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:items-start lg:gap-12">
+            <div>
+              <h2 className="font-display text-heading font-bold text-foreground">Frequently asked questions</h2>
+              <p className="mt-4 max-w-[60ch] text-body leading-relaxed text-muted">Answers to common questions about contacting our team, site visits, property documents, and the enquiry process.</p>
+            </div>
+            <div className="min-w-0"><Accordion items={FAQS} /></div>
+          </div>
         </section>
-        <section className="mt-12 max-w-3xl">
+        <section className="mt-12 sm:mt-16">
           <h2 className="font-display text-heading font-bold text-foreground">Continue exploring</h2>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href="/buy" className="rounded-full border border-gold/40 px-5 py-2.5 text-nav font-semibold text-foreground hover:border-gold hover:text-gold">Browse Properties</Link>

@@ -17,7 +17,7 @@ export function siteJsonLd() {
     "@id": organizationId,
     name: SITE.name,
     url: SITE.url,
-    logo: absolute("/brand/sma-logo.png"),
+    logo: absolute("/brand/sma-logo.webp"),
     image: absolute("/og-home.png"),
     telephone: SITE.phone,
     email: SITE.email,
@@ -147,7 +147,7 @@ export function blogPostingJsonLd(blog: BlogPost) {
       name: SITE.name,
       logo: {
         "@type": "ImageObject",
-        url: absolute("/brand/sma-logo.png"),
+        url: absolute("/brand/sma-logo.webp"),
       },
     },
     mainEntityOfPage: {

@@ -76,12 +76,12 @@ export default async function BlogPostPage({
       </div>
 
       <article className="container-x">
-        <header className="mx-auto mt-6 max-w-3xl sm:mt-10">
+        <header className="mt-6 max-w-4xl sm:mt-10">
           <Badge tone="gold">{blog.category}</Badge>
           <h1 className="mt-4 text-balance font-display text-display-2 font-bold leading-tight text-foreground">
             {blog.title}
           </h1>
-          <p className="mt-4 text-pretty text-lg leading-relaxed text-muted">{blog.summary}</p>
+          <p className="mt-4 max-w-[75ch] text-pretty text-lg leading-relaxed text-muted">{blog.summary}</p>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
             <span className="inline-flex items-center gap-1.5">
@@ -106,7 +106,7 @@ export default async function BlogPostPage({
         </header>
 
         {blog.coverImage?.url && (
-          <div className="relative mx-auto mt-8 aspect-[16/9] w-full max-w-5xl overflow-hidden rounded-3xl border border-gold/25 bg-espresso sm:mt-10">
+          <div className="relative mt-8 aspect-[16/9] w-full max-w-5xl overflow-hidden rounded-3xl border border-gold/25 bg-espresso sm:mt-10">
             <SmartImage
               src={blog.coverImage.url}
               alt={blog.coverImage.alt || blog.title}
@@ -118,7 +118,7 @@ export default async function BlogPostPage({
           </div>
         )}
 
-        <div className="mx-auto mt-10 grid max-w-5xl gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start">
+        <div className="mt-10 grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start">
           <div className="min-w-0">
             <MarkdownContent content={blog.content} />
 
@@ -229,13 +229,13 @@ export default async function BlogPostPage({
           </aside>
         </div>
 
-        <p className="mx-auto mt-10 max-w-5xl rounded-2xl border border-gold/20 bg-gold/[0.05] px-5 py-4 text-sm leading-relaxed text-muted">
+        <p className="mt-10 max-w-6xl rounded-2xl border border-gold/20 bg-gold/[0.05] px-5 py-4 text-sm leading-relaxed text-muted">
           This article is general guidance, not legal advice. Always verify approvals, title
           documents and survey details with qualified professionals before buying property.
         </p>
 
         {related.length > 0 && (
-          <section className="mx-auto mt-12 max-w-5xl" aria-labelledby="more-articles">
+          <section className="mt-12 max-w-6xl" aria-labelledby="more-articles">
             <h2 id="more-articles" className="font-display text-heading font-bold text-foreground">
               More articles
             </h2>
